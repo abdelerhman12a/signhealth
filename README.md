@@ -2,11 +2,18 @@
 
 > **Honest status:** working offline-first prototype. The clinical content pack is
 > `0.1.0-prototype` with every phrase `PENDING_DEAF_VALIDATION`. There are **no recorded
-> signer clips yet, no AI avatar, and no sign recognition** — clip slots render explicit
-> placeholder cards. Nothing here is clinically validated or ready for patient use until
+> signer clips yet, no AI avatar, and no sign recognition** — clip slots render interactive
+> SVG motion-cue storyboards (Play/Replay, Slow 0.75x, synced nurse translation) while
+> remaining explicitly badged `PENDING_DEAF_VALIDATION`. Nothing here is clinically validated or ready for patient use until
 > the deaf-validation protocol in `docs/ESL_VALIDATION_PROTOCOL.md` is completed.
 > **Communication aid only — never replaces a qualified human interpreter for surgical
 > or legal consent.**
+
+## Live Demo (GitHub Pages)
+
+- **Default (`Shape A` Hospital Tablet):** https://abdelerhman12a.github.io/signhealth/
+- **ER Kiosk Focus Mode:** https://abdelerhman12a.github.io/signhealth/?kiosk=1
+- **Patient Phone QR Handoff (`Shape B`):** https://abdelerhman12a.github.io/signhealth/?hospital=cairo-er&locale=esl
 
 ## The insight
 
@@ -103,7 +110,7 @@ to any static host (60 seconds, no build).
 
 ## Repo map
 
-`index.html` launcher · `manifest.json` PWA · `sw.js` precache · `css/` tokens/tablet/phone ·
-`js/` store, pack loader, body map, Shape A, Shape B, offline badge ·
+`index.html` launcher · `DESIGN.md` design system · `manifest.json` PWA · `sw.js` precache · `css/` tokens/tablet/phone ·
+`js/` store, pack loader (kinetic storyboard), body map, Shape A, Shape B, offline badge ·
 `pack/manifest.json` 25 phrases · `assets/pictograms.js` inline SVG ·
 `print_backup.html` laminated sheet · `docs/` one-pager, validation protocol, test kit.

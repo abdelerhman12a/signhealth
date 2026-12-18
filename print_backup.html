@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignHealth — Laminated Emergency Backup Sheet</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/tablet.css">
+<style>
+.sheet{max-width:1100px;margin:auto;padding:1rem}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:.7rem}
+.card{border:3px solid var(--navy);border-radius:16px;padding:.7rem;text-align:center;min-height:170px}
+.card .ar{font-size:1.2rem}
+@page{size:A3 landscape;margin:10mm}
+@media print{button{display:none}.sheet{max-width:none}body{background:#fff}}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main class="sheet">
+<h1>SignHealth — النسخة الورقية للطوارئ <span class="muted">· Emergency Paper Backup</span></h1>
+<p class="notice"><strong>Fallback for browser cache eviction / dead tablet.</strong> Laminate A3/A4 and keep at triage.
+Communication aid only — never replaces a qualified human interpreter for surgical or legal consent.
+Pack 0.1.0-prototype · PENDING_DEAF_VALIDATION · zero PII — write codes only, never names/IDs.</p>
+<button class="primary" onclick="window.print()">اطبع هذه الورقة · Print</button>
+<h2>1 · Where is the pain? Point. / أين الألم؟ أشِر</h2>
+<div id="body-map"></div>
+<div id="severity-row" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin:.8rem 0"></div>
+<p class="redflag">علامات خطر: صدر + ضغط · أسفل البطن يمين + ألم شديد · صعوبة تنفس — صعّد فورًا واطلب مترجمًا بشريًا. <span lang="en" dir="ltr">RED FLAGS — escalate + human interpreter.</span></p>
+<h2>2 · 10 core cards / ١٠ بطاقات أساسية</h2>
+<div class="cards" id="cards"></div>
+<footer>SignHealth prototype · If in doubt, request a human interpreter. / عند الشك اطلب مترجمًا بشريًا.</footer>
+</main>
+<script src="assets/pictograms.js"></script>
+<script src="js/body_map.js"></script>
+<script>
+(function(){
+  "use strict";
+  window.SHBody.renderBodyMap(document.getElementById("body-map"),function(){});
+  document.getElementById("severity-row").innerHTML="<strong>شدة الألم · Severity:</strong>"
+    +[1,2,3,4,5].map(function(n){return "<span style='text-align:center'>"+window.painFaceSVG(n,64)+"<br><strong>"+n+"</strong></span>";}).join("");
+  var CORE=[
+    ["interpreter","أحتاج مترجم لغة إشارة بشريًا الآن","I need a human interpreter now"],
+    ["pain","الألم شديد","Severe pain"],
+    ["breathing","صعوبة في التنفس / ألم صدر","Breathing difficulty / chest pain"],
+    ["allergy","حساسية من البنسلين","Penicillin allergy"],
+    ["medication","هذه أدويتي","These are my medications"],
+    ["write","اكتب بكلمات بسيطة","Write simply, please"],
+    ["repeat","كرر ببطء من فضلك","Repeat slowly, please"],
+    ["stop","لا أوافق — أوقفوا","I do not consent — stop"],
+    ["bathroom","أحتاج الحمّام أو الماء","Bathroom / water, please"],
+    ["warning","علامات خطر — ارجع فورًا","Warning signs — return immediately"]
+  ];
+  document.getElementById("cards").innerHTML=CORE.map(function(c){
+    return '<div class="card">'+window.pictogramSVG(c[0],84)
+      +'<p class="ar" dir="rtl" lang="ar">'+c[1]+'</p><p>'+c[2]+'</p></div>';
+  }).join("");
+  if(location.protocol!=="file:"&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignHealth — مساعد تواصل بلغة الإشارة المصرية للطوارئ</title>
+<meta name="description" content="مساعد تواصل أوفلاين بلغة الإشارة المصرية لقسم الطوارئ. أداة مساعدة فقط — لا تحل أبدًا محل مترجم بشري مؤهل.">
+<meta name="theme-color" content="#073b4c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/tablet.css">
+<link rel="stylesheet" href="css/phone.css">
+<style>
+.honesty-card{display:flex;gap:1rem;align-items:flex-start;background:linear-gradient(160deg,#fffdf4,#fff6dd);
+  border:1.5px solid #ecd28a;border-radius:var(--radius);padding:1.15rem 1.3rem;box-shadow:var(--shadow)}
+.honesty-card .pictogram{width:58px;height:58px}
+.honesty-card h2{font-size:1.22rem;margin:0 0 .3rem}
+.honesty-card p{margin:0;color:var(--ink-soft)}
+.honesty-points{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}
+.honesty-points span{background:#fff;border:1.5px solid #ecd28a;border-radius:999px;
+  padding:.32rem .85rem;font-weight:800;font-size:.94rem;color:#7a4d00}
+.pack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:1rem}
+.pack-grid .clip-card{margin:0}
+.load-error{text-align:center;padding:2.4rem 1.2rem}
+@media(max-width:560px){.honesty-card{flex-direction:column;align-items:center;text-align:center}
+  .honesty-points{justify-content:center}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <span class="brand"><span class="brand-mark" id="brand-icon" aria-hidden="true"></span>
+    <span>SignHealth<small>مساعد تواصل الطوارئ بلغة الإشارة المصرية</small></span></span>
+  <span id="offline-badge" class="badge">جارٍ الحفظ للعمل دون إنترنت…</span>
+  <span class="spacer"></span>
+  <button type="button" class="chip" id="toggle-kiosk" aria-pressed="false">وضع الطوارئ · Kiosk</button>
+  <button type="button" class="danger" id="global-interpreter">مترجم بشري · Human Interpreter</button>
+</header>
+
+<nav class="kiosk-strip" aria-label="شريط الوصول السريع للطوارئ">
+  <button type="button" class="chip selected" data-mode="a">تابلت الفرز · Shape A</button>
+  <button type="button" class="chip" data-mode="b">تليفون المريض · Shape B</button>
+  <button type="button" class="chip" data-mode="pack">الحزمة (٢٥) · Pack</button>
+  <a class="btn chip" href="print_backup.html">النسخة الورقية · Print</a>
+  <button type="button" class="chip" id="exit-kiosk">إظهار الشرح الكامل</button>
+</nav>
+
+<section class="hero">
+  <h1>التواصل في الطوارئ <span class="accent">حقّ، مش رفاهية</span></h1>
+  <p class="lede">حزمة محتوى لغة إشارة مصرية موثّقة الإصدار، تعمل على تابلت المستشفى وتليفون المريض —
+  دون إنترنت، ودون أي بيانات شخصية، والمترجم البشري دائمًا على بُعد لمسة واحدة.</p>
+  <p class="lede-en" lang="en" dir="ltr">Versioned Egyptian Sign Language pack for the ER — hospital tablet + patient phone, fully offline, zero PII.</p>
+</section>
+
+<nav class="mode-cards" aria-label="اختر الوضع">
+  <button type="button" class="mode-card selected" data-mode="a">
+    <span class="mode-icon" data-icon="nurse"></span>
+    <span class="mode-title">تابلت المستشفى — الفرز</span>
+    <span class="mode-en" lang="en" dir="ltr">Shape A · Hospital Tablet Triage</span>
+    <span class="mode-desc">٦ خطوات: موافقة، لغة، خريطة جسم، ٨ أسئلة، ملخص تمريض عربي/إنجليزي، بطاقات خروج. يُمسح تلقائيًا بعد ١٥ دقيقة.</span>
+    <span class="mode-cta">ابدأ الفرز ←</span>
+  </button>
+  <button type="button" class="mode-card" data-mode="b">
+    <span class="mode-icon" data-icon="hand"></span>
+    <span class="mode-title">تليفون المريض</span>
+    <span class="mode-en" lang="en" dir="ltr">Shape B · Patient Phone PWA</span>
+    <span class="mode-desc">إعداد بـ٤ لمسات و٨ أوضاع تكيّف: ألم شديد، يد واحدة، نظر، قراءة صعبة، طفل، اضطراب… وبطاقات تُقرأ من متر.</span>
+    <span class="mode-cta">افتح وضع المريض ←</span>
+  </button>
+  <button type="button" class="mode-card" data-mode="pack">
+    <span class="mode-icon" data-icon="tests"></span>
+    <span class="mode-title">فاحص الحزمة</span>
+    <span class="mode-en" lang="en" dir="ltr">Pack Inspector</span>
+    <span class="mode-desc">الـ٢٥ عبارة السريرية بحالة تحققها الصريحة: كلها بانتظار تسجيل مُوقِّعين صمّ وترجمة عكسية.</span>
+    <span class="mode-cta">اعرض العبارات ←</span>
+  </button>
+  <a class="mode-card" href="print_backup.html">
+    <span class="mode-icon" data-icon="schedule"></span>
+    <span class="mode-title">النسخة الورقية المغلّفة</span>
+    <span class="mode-en" lang="en" dir="ltr">Print Laminated Backup</span>
+    <span class="mode-desc">ورقة A3/A4 للفرز عند نفاد البطارية أو مسح ذاكرة المتصفح: خريطة جسم + ١٠ بطاقات أساسية.</span>
+    <span class="mode-cta">اطبع الورقة ←</span>
+  </a>
+</nav>
+
+<div class="honesty-strip">
+  <div class="honesty-card" role="note">
+    <span data-icon="consent"></span>
+    <div>
+      <h2>بصراحة كاملة قبل أن تبدأ</h2>
+      <p>هذه نسخة تجريبية (حزمة <bdi>0.1.0-prototype</bdi>): كل خانة فيديو هي بطاقة انتظار صريحة —
+      لا يوجد أفاتار ذكاء اصطناعي، ولا ترجمة إشارة حيّة مزعومة، ولا بيانات شخصية تُحفظ.
+      أداة مساعدة للتواصل فقط، ولا تحل أبدًا محل مترجم بشري مؤهل للموافقة الجراحية أو القانونية.</p>
+      <div class="honesty-points">
+        <span>٢٥ عبارة بانتظار تحقق الصمّ</span><span>صفر بيانات شخصية</span>
+        <span>يعمل دون إنترنت</span><span>مترجم بشري بلمسة واحدة</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div id="app" aria-live="polite"><section class="panel load-error">
+    <h2>جارٍ تجهيز حزمة المحتوى…</h2><p class="muted">Loading content pack…</p></section></div>
+</main>
+<footer>SignHealth · نموذج أولي أوفلاين بالكامل · صفر خادم ·
+  <span class="offline-badge badge">جارٍ الحفظ للعمل دون إنترنت…</span></footer>
+
+<script src="assets/pictograms.js"></script>
+<script src="js/pack_data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/pack_loader.js"></script>
+<script src="js/body_map.js"></script>
+<script>
+(function () {
+  "use strict";
+  function openInterpreterModal() {
+    var prev = document.getElementById("sh-interp-modal");
+    if (prev) prev.remove();
+    var now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    var wrap = document.createElement("div");
+    wrap.id = "sh-interp-modal";
+    wrap.className = "sh-modal-backdrop";
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.setAttribute("aria-label", "طلب مترجم بشري");
+    wrap.innerHTML =
+      '<div class="sh-modal">'
+      + '<span class="sh-modal-pill">قيد الانتظار عند مكتب الفرز · WAITING AT TRIAGE</span>'
+      + '<div style="display:flex;align-items:center;gap:.85rem;margin:.2rem 0 .65rem">'
+      + window.pictogramSVG("interpreter", 68)
+      + '<div><h2 style="margin:0;color:var(--coral-dark)">تم إرسال طلب مترجم لغة إشارة بشري</h2>'
+      + '<p class="muted small" lang="en" dir="ltr" style="margin:.15rem 0 0">Human Sign Language Interpreter Requested · Logged locally at ' + now + '</p></div></div>'
+      + '<div class="sh-dispatch-status" id="sh-dispatch-status">اختر قناة التصعيد الأنسب لقسم الطوارئ (بانتظار التوجيه)</div>'
+      + '<div class="sh-dispatch-grid">'
+      + '<button type="button" data-esc="ONSITE_INTERPRETER">مترجم حضوري في المستشفى<br><span class="chip-en">On-Site Interpreter</span></button>'
+      + '<button type="button" data-esc="VRI_INTERPRETER">مترجم فيديو عن بُعد (VRI)<br><span class="chip-en">Video Remote</span></button>'
+      + '<button type="button" class="danger" data-esc="CHARGE_NURSE">تصعيد لمشرفة التمريض<br><span class="chip-en">Charge Nurse</span></button>'
+      + '</div>'
+      + '<p class="notice"><strong>الحد القانوني والسريري:</strong> أداة مساعدة للتواصل فقط — لا تحل أبدًا محل مترجم بشري مؤهل للموافقة الجراحية أو القانونية.<br>'
+      + '<span lang="en" dir="ltr">Communication aid only — never replaces a qualified human interpreter for surgical or legal consent.</span></p>'
+      + '<button type="button" class="primary big" id="sh-modal-close" style="width:100%">إغلاق · Close</button>'
+      + '</div>';
+    wrap.querySelectorAll("[data-esc]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var code = b.dataset.esc;
+        if (window.SHStore && window.SHStore.record) window.SHStore.record("interpreter_channel", code);
+        if (window.SHStore && window.SHStore.logRequest) window.SHStore.logRequest(code);
+        wrap.querySelectorAll("[data-esc]").forEach(function (x) { x.classList.remove("selected"); });
+        b.classList.add("selected");
+        wrap.querySelector("#sh-dispatch-status").textContent = "تم تسجيل التوجيه محليًا: " + code + " (" + now + ")";
+      });
+    });
+    wrap.addEventListener("click", function (e) { if (e.target === wrap) wrap.remove(); });
+    wrap.querySelector("#sh-modal-close").addEventListener("click", function () { wrap.remove(); });
+    document.body.appendChild(wrap);
+    wrap.querySelector("#sh-modal-close").focus();
+  }
+  function showToast(msg, tone) {
+    var prev = document.getElementById("sh-toast");
+    if (prev) prev.remove();
+    var t = document.createElement("div");
+    t.id = "sh-toast";
+    t.className = "sh-toast" + (tone ? " " + tone : "");
+    t.setAttribute("role", "status");
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.remove(); }, 3600);
+  }
+  window.SHUI = { openInterpreterModal: openInterpreterModal, showToast: showToast };
+})();
+</script>
+<script src="js/shape_a.js"></script>
+<script src="js/shape_b.js"></script>
+<script src="js/offline_badge.js"></script>
+<script>
+(function () {
+  "use strict";
+  document.getElementById("brand-icon").innerHTML = window.pictogramSVG("hand", 34);
+  document.querySelectorAll("[data-icon]").forEach(function (el) {
+    el.innerHTML = window.pictogramSVG(el.dataset.icon, el.classList.contains("mode-icon") ? 64 : 58);
+  });
+  var app = document.getElementById("app");
+  var kioskBtn = document.getElementById("toggle-kiosk");
+  function setKiosk(on) {
+    document.body.classList.toggle("kiosk-mode", !!on);
+    kioskBtn.classList.toggle("selected", !!on);
+    kioskBtn.setAttribute("aria-pressed", !!on);
+  }
+  kioskBtn.addEventListener("click", function () {
+    setKiosk(!document.body.classList.contains("kiosk-mode"));
+  });
+  document.getElementById("exit-kiosk").addEventListener("click", function () { setKiosk(false); });
+  document.getElementById("global-interpreter").addEventListener("click", function () {
+    if (window.SHStore && window.SHStore.record) window.SHStore.record("interpreter_request", "REQUESTED");
+    window.SHUI.openInterpreterModal();
+  });
+  function packInspector() {
+    var pack = window.SHPack.getPack(), cats = {};
+    var CAT_AR = { consent: "الموافقة", triage_questions: "أسئلة الفرز", telling_states: "الشرح للمريض",
+                   dealing_requests: "طلبات التعامل", discharge: "الخروج" };
+    pack.phrases.forEach(function (p) { cats[p.category] = (cats[p.category] || 0) + 1; });
+    app.innerHTML = '<section class="panel"><div class="step-head"><h2>فاحص الحزمة</h2>'
+      + '<span class="badge">PENDING_DEAF_VALIDATION</span></div>'
+      + '<p class="muted">الحزمة <bdi>' + pack.pack_id + '</bdi> · الإصدار <bdi>' + pack.version + '</bdi> · '
+      + pack.phrases.length + ' عبارة · ' + pack.region + '</p>'
+      + '<div class="prior-art-box"><strong>التموضع السريري مقارنة بالحلول السابقة (Prior Solutions):</strong> '
+      + 'يعمل بالكامل دون إنترنت عند السرير (بخلاف منصات السحابة والـ VRI عند ضعف الشبكة)، '
+      + 'ويُكمّل المترجم البشري (مثل Sorenson/LanguageLine) ولا يغني عنه، '
+      + 'ويتجنب أفاتار لغة الإشارة غير الموثق سريريًا في المصرية (بخلاف نماذج التجربة الأولية غير المنشورة الدقة).</div>'
+      + '<div class="region-legend">' + Object.keys(cats).map(function (c) {
+          return '<span class="chip" style="display:inline-flex;align-items:center">'
+            + (CAT_AR[c] || c) + ' · ' + cats[c] + '</span>';
+        }).join("") + '</div>'
+      + '<div class="pack-grid">' + pack.phrases.map(function (p) {
+          return window.SHPack.clipCard(p);
+        }).join("") + '</div></section>';
+  }
+  function show(m) {
+    document.querySelectorAll("[data-mode]").forEach(function (b) {
+      b.classList.toggle("selected", b.dataset.mode === m);
+    });
+    if (m === "a") window.SHShapeA.init(app);
+    else if (m === "b") window.SHShapeB.init(app);
+    else packInspector();
+    app.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  document.querySelectorAll("[data-mode]").forEach(function (b) {
+    b.addEventListener("click", function () { show(b.dataset.mode); });
+  });
+  window.SHPack.loadPack().then(function () {
+    window.SHOffline.init();
+    var q = new URLSearchParams(location.search);
+    if (q.get("kiosk") === "1" || q.has("hospital")) setKiosk(true);
+    var m = q.has("hospital") ? "b" : "a";
+    document.querySelectorAll("[data-mode]").forEach(function (b) {
+      b.classList.toggle("selected", b.dataset.mode === m);
+    });
+    if (m === "b") window.SHShapeB.init(app); else window.SHShapeA.init(app);
+  }).catch(function (err) {
+    window.SHOffline.init();
+    app.innerHTML = '<section class="panel load-error"><h2>تعذّر تحميل حزمة المحتوى</h2>'
+      + '<p>استخدم النسخة الورقية المغلّفة عند مكتب الفرز، واطلب مترجمًا بشريًا.</p>'
+      + '<p class="muted" lang="en" dir="ltr">Content pack failed to load (' + err.message
+      + '). Use the printed laminated backup.</p>'
+      + '<p><a class="btn primary" href="print_backup.html" style="text-decoration:none;display:inline-flex;align-items:center">افتح النسخة الورقية</a></p></section>';
+  });
+})();
+</script>
+</body>
+</html>

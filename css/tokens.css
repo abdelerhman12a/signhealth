@@ -170,4 +170,24 @@ footer{padding:1.4rem 1rem 2rem;text-align:center;color:var(--muted)}
 .prior-art-box{background:#f4fafb;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);
   padding:.95rem 1.15rem;margin:.85rem 0;font-size:.96rem}
 
-@media print{.kiosk-strip,.sh-modal-backdrop,.sh-toast{display:none!important}}
+@media print{.kiosk-strip,.sh-modal-backdrop,.sh-toast,.sh-theater-backdrop{display:none!important}}
+
+/* ---- Hyperframe SVG Motion-Graphic Theater ---- */
+.sh-theater-backdrop{position:fixed;inset:0;z-index:92;background:rgba(7,59,76,.78);
+  display:grid;place-items:center;padding:1rem;overflow-y:auto}
+.sh-theater{width:min(680px,100%);background:#fff;border:2.5px solid var(--teal-dark);border-radius:var(--radius);
+  padding:1.25rem;box-shadow:var(--shadow-overlay);animation:rise .2s ease both}
+.sh-theater-top{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.75rem}
+.sh-theater-frame{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86rem;font-weight:800;
+  color:var(--navy);background:#eef6f7;border:1px solid var(--border-strong);border-radius:var(--radius-tag);
+  padding:.22rem .6rem;font-variant-numeric:tabular-nums}
+.sh-theater-stage{background:var(--navy);border-radius:var(--radius-sm);padding:.7rem;border:1.5px solid #0b5167}
+.sh-theater-svg{display:block;width:100%;height:auto;aspect-ratio:480 / 245}
+.sh-theater-gloss{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center;padding:.55rem .25rem .15rem}
+.sh-theater-sub{background:var(--teal-soft);border:1.5px solid var(--teal-dark);border-inline-start:5px solid var(--teal-dark);
+  border-radius:var(--radius-sm);padding:.85rem 1.05rem;margin:.85rem 0}
+.sh-theater-sub-label{font-size:.84rem;font-weight:800;color:var(--teal-dark);margin-bottom:.15rem}
+.sh-theater-timeline{display:flex;align-items:center;gap:.75rem;margin:.6rem 0 .85rem}
+.sh-theater-timeline .progress{flex:1;height:12px;cursor:pointer;margin:0}
+.sh-theater-controls{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}
+.sh-theater-controls button{min-height:52px;flex:1 1 130px}

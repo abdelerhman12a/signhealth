@@ -73,7 +73,7 @@ function clipCard(p) {
     + '<div class="clip-actions">'
     + '<div class="progress" aria-hidden="true"><i></i></div>'
     + '<span class="clip-time" dir="ltr">0.0s / ' + dur.toFixed(1) + 's</span>'
-    + '<button type="button" class="replay primary" data-replay="' + esc(p.id) + '" data-dur="' + dur + '">▶ عرض / إعادة العرض · Play</button>'
+    + '<button type="button" class="replay primary" data-replay="' + esc(p.id) + '" data-dur="' + dur + '">▶ عرض / إعادة العرض الحركي · Play Motion</button>'
     + '<button type="button" class="chip" data-slow aria-pressed="false">بطيء 0.75x · Slow</button>'
     + '</div>'
     + '</section>';
@@ -134,6 +134,11 @@ document.addEventListener("click", function (e) {
   }
   var b = e.target.closest("[data-replay]");
   if (!b) return;
+  var p = phrase(b.dataset.replay);
+  if (window.SHMotion && p) {
+    window.SHMotion.openTheater(p);
+    return;
+  }
   var card = b.closest(".clip-card");
   if (card) playCard(card);
 });

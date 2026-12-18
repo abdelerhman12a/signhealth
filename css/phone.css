@@ -29,6 +29,10 @@
   overflow-y:auto;animation:rise .25s ease both}
 .fullscreen-card.fs-dark{background:#000000;color:#ffffff}
 .fullscreen-card.fs-dark .ar,.fullscreen-card.fs-dark .fs-en{color:#ffffff}
+.fullscreen-card.fs-dark .clip-card{background:#0b1114;border-color:#d4ad4e}
+.fullscreen-card.fs-dark .clip-subtitle-box{background:#141a1c;border-color:#4b6973}
+.fullscreen-card.fs-dark .clip-card.is-playing .clip-subtitle-box{background:#0d2a30}
+.fullscreen-card.fs-dark .clip-sub-label,.fullscreen-card.fs-dark .clip-en{color:#cfe8ec}
 .fullscreen-card .ar{font-size:clamp(2.5rem,9.5vw,5.2rem);line-height:1.4;text-align:center;color:var(--navy)}
 .fullscreen-card .fs-en{text-align:center;font-size:clamp(1.2rem,4vw,1.8rem);color:var(--ink-soft);font-weight:700}
 .fullscreen-card .clip-card{max-width:760px;margin-inline:auto;width:100%}

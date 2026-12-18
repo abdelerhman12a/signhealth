@@ -44,28 +44,98 @@ function esc(s) {
 }
 function clipCard(p) {
   if (!p) return "";
-  return '<section class="clip-card" aria-label="بطاقة عبارة لغة إشارة — بانتظار التسجيل">'
-    + '<div class="clip-stage">' + window.pictogramSVG(p.pictogram_id, 104)
-    + '<div><div class="clip-gloss-label">ESL gloss · نص الإشارة</div>'
-    + '<div class="clip-gloss" lang="en" dir="ltr">' + esc(p.esl_gloss_note) + '</div>'
+  var tokens = String(p.esl_gloss_note || "").trim().split(/\s+/).filter(Boolean);
+  var beatsHtml = tokens.map(function (t, i) {
+    return '<span class="gloss-beat" data-beat="' + i + '">' + esc(t) + '</span>';
+  }).join(" ");
+  var dur = Number(p.duration_sec || 6);
+  return '<section class="clip-card" data-clip-id="' + esc(p.id) + '" aria-label="بطاقة عرض حركي بلغة الإشارة — بانتظار تسجيل أصمّ">'
+    + '<div class="clip-stage">'
+    + '<div class="clip-motion-box">'
+    + '<div class="motion-glyph">' + window.pictogramSVG(p.pictogram_id, 92) + '</div>'
+    + '<svg class="motion-arc-svg" viewBox="0 0 112 112" aria-hidden="true">'
+    + '<path class="arc-a" d="M14 26 Q56 6 98 26" />'
+    + '<path class="arc-b" d="M98 86 Q56 106 14 86" />'
+    + '</svg>'
+    + '<span class="motion-frame-tag">0 / ' + (tokens.length || 1) + '</span>'
+    + '</div>'
+    + '<div><div class="clip-gloss-label">ESL Motion Storyboard · عرض حركي إرشادي</div>'
+    + '<div class="gloss-beats" lang="en" dir="ltr">' + beatsHtml + '</div>'
     + '<div class="clip-meta">المُوقِّع: ' + esc(p.signer_id) + ' · ' + esc(p.region)
     + ' · يلزم مُوقِّعان أصمّان + ترجمة عكسية</div>'
     + '<span class="badge clip-pending">بانتظار تسجيل مُوقِّع أصمّ · PENDING_DEAF_VALIDATION</span>'
     + '</div></div>'
+    + '<div class="clip-subtitle-box">'
+    + '<div class="clip-sub-label">ترجمة للتمريض · Nurse Translation</div>'
     + '<p class="ar clip-ar" dir="rtl" lang="ar">' + esc(p.ar) + '</p>'
     + '<p class="clip-en" lang="en" dir="ltr">' + esc(p.en) + '</p>'
-    + '<div class="clip-actions"><div class="progress" aria-hidden="true"><i></i></div>'
-    + '<button type="button" class="replay" data-replay="' + esc(p.id) + '">▶ إعادة العرض (' + p.duration_sec + 's)</button></div>'
+    + '</div>'
+    + '<div class="clip-actions">'
+    + '<div class="progress" aria-hidden="true"><i></i></div>'
+    + '<span class="clip-time" dir="ltr">0.0s / ' + dur.toFixed(1) + 's</span>'
+    + '<button type="button" class="replay primary" data-replay="' + esc(p.id) + '" data-dur="' + dur + '">▶ عرض / إعادة العرض · Play</button>'
+    + '<button type="button" class="chip" data-slow aria-pressed="false">بطيء 0.75x · Slow</button>'
+    + '</div>'
     + '</section>';
 }
+var activeClips = new WeakMap();
+function stopCard(card) {
+  var state = activeClips.get(card);
+  if (state && state.rafId) cancelAnimationFrame(state.rafId);
+  activeClips.delete(card);
+  card.classList.remove("is-playing");
+  var btn = card.querySelector("[data-replay]");
+  if (btn) btn.textContent = "▶ إعادة العرض · Replay";
+}
+function playCard(card) {
+  if (activeClips.has(card)) { stopCard(card); return; }
+  var btn = card.querySelector("[data-replay]");
+  var bar = card.querySelector(".progress>i");
+  var timeEl = card.querySelector(".clip-time");
+  var frameTag = card.querySelector(".motion-frame-tag");
+  var beats = Array.prototype.slice.call(card.querySelectorAll(".gloss-beat"));
+  var slowBtn = card.querySelector("[data-slow]");
+  var baseDur = parseFloat((btn && btn.dataset.dur) || "6") || 6;
+  var speed = (slowBtn && slowBtn.getAttribute("aria-pressed") === "true") ? 0.75 : 1;
+  var totalMs = (baseDur / speed) * 1000;
+  var totalBeats = beats.length || 1;
+  var start = performance.now();
+  card.classList.add("is-playing");
+  if (btn) btn.textContent = "■ إيقاف · Stop";
+  function step(now) {
+    if (!document.body.contains(card)) { stopCard(card); return; }
+    var elapsed = now - start;
+    var ratio = Math.min(1, elapsed / totalMs);
+    if (bar) bar.style.width = (ratio * 100).toFixed(1) + "%";
+    if (timeEl) timeEl.textContent = (ratio * baseDur).toFixed(1) + "s / " + baseDur.toFixed(1) + "s";
+    var activeIdx = Math.min(totalBeats - 1, Math.floor(ratio * totalBeats));
+    beats.forEach(function (el, idx) {
+      el.classList.toggle("active", idx === activeIdx);
+      el.classList.toggle("passed", idx < activeIdx);
+    });
+    if (frameTag) frameTag.textContent = (activeIdx + 1) + " / " + totalBeats;
+    if (ratio < 1) {
+      var st = activeClips.get(card);
+      if (st) st.rafId = requestAnimationFrame(step);
+    } else {
+      beats.forEach(function (el) { el.classList.remove("active"); el.classList.add("passed"); });
+      stopCard(card);
+    }
+  }
+  activeClips.set(card, { rafId: requestAnimationFrame(step) });
+}
 document.addEventListener("click", function (e) {
-  var b = e.target.closest("[data-replay]"); if (!b) return;
-  var bar = b.closest(".clip-card").querySelector(".progress>i"); if (!bar) return;
-  var secs = parseFloat((b.textContent.match(/\((\d+)s\)/) || [])[1] || 8);
-  bar.style.transition = "none"; bar.style.width = "0";
-  requestAnimationFrame(function () {
-    bar.style.transition = "width " + secs + "s linear"; bar.style.width = "100%";
-  });
+  var slow = e.target.closest("[data-slow]");
+  if (slow) {
+    var on = slow.getAttribute("aria-pressed") === "true";
+    slow.setAttribute("aria-pressed", String(!on));
+    slow.classList.toggle("selected", !on);
+    return;
+  }
+  var b = e.target.closest("[data-replay]");
+  if (!b) return;
+  var card = b.closest(".clip-card");
+  if (card) playCard(card);
 });
 window.SHPack = { loadPack: loadPack, phrase: phrase, byCategory: byCategory,
   clipCard: clipCard, esc: esc, validate: validate,

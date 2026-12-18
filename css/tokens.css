@@ -80,22 +80,47 @@ button.selected{background:var(--teal-soft);border-color:var(--teal-dark);box-sh
 main{max-width:1180px;margin:auto;padding:.45rem 1.1rem 1.5rem}
 footer{padding:1.4rem 1rem 2rem;text-align:center;color:var(--muted)}
 
-/* ---- ESL placeholder clip card ---- */
+/* ---- ESL interactive motion storyboard card ---- */
 .clip-card{border:1.5px dashed #d4ad4e;background:#fffdf6;
   border-radius:var(--radius);padding:1.1rem;margin:.95rem 0}
+.clip-card.is-playing{border-style:solid;border-color:var(--teal-dark)}
 .clip-stage{display:grid;grid-template-columns:auto 1fr;gap:1.1rem;align-items:center;
   background:var(--navy);border:1px solid rgba(255,255,255,.14);border-radius:var(--radius-sm);
-  padding:1.1rem;color:#eaf6f7;position:relative}
-.clip-stage .pictogram{background:#fff;border-radius:var(--radius-sm);padding:6px}
-.clip-gloss-label{font-size:.82rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9fd8dc}
-.clip-gloss{font-size:clamp(1.2rem,3.2vw,1.6rem);font-weight:900;letter-spacing:.03em;line-height:1.35}
-.clip-meta{color:#bcdde1;font-size:.9rem;margin-top:.35rem}
-.clip-pending{margin-top:.6rem}
-.clip-ar{margin:.9rem 0 .15rem}
-.clip-en{color:var(--ink-soft);font-size:1.05rem;margin:0}
-.clip-actions{display:flex;gap:.8rem;align-items:center;margin-top:.85rem;flex-wrap:wrap}
-.clip-actions .progress{flex:1;min-width:130px;margin:0}
-.replay{min-height:54px}
+  padding:1.05rem;color:#eaf6f7;position:relative}
+.clip-motion-box{position:relative;width:112px;height:112px;border-radius:var(--radius-sm);
+  background:#0c4d60;border:1.5px solid rgba(159,216,220,.35);display:grid;place-items:center;flex:none}
+.motion-glyph{display:grid;place-items:center;transform-origin:center}
+.motion-glyph .pictogram{background:#fff;border-radius:var(--radius-sm);padding:5px}
+.motion-arc-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.35}
+.motion-arc-svg path{fill:none;stroke:#ffd166;stroke-width:3;stroke-linecap:round;stroke-dasharray:14 10}
+.clip-card.is-playing .motion-arc-svg{opacity:1}
+.clip-card.is-playing .motion-arc-svg path{animation:sh-arc-flow 1.1s linear infinite}
+.clip-card.is-playing .motion-glyph{animation:sh-cue-beat .9s ease-in-out infinite}
+@keyframes sh-cue-beat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.05)}}
+@keyframes sh-arc-flow{from{stroke-dashoffset:48}to{stroke-dashoffset:0}}
+.motion-frame-tag{position:absolute;bottom:4px;right:4px;background:rgba(7,59,76,.92);color:#ffd166;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.72rem;font-weight:800;
+  padding:1px 5px;border-radius:4px;border:1px solid rgba(255,209,102,.45);font-variant-numeric:tabular-nums}
+.clip-gloss-label{font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9fd8dc}
+.gloss-beats{display:flex;flex-wrap:wrap;gap:.35rem;margin:.35rem 0}
+.gloss-beat{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.95rem;font-weight:800;
+  padding:.18rem .48rem;border-radius:4px;background:rgba(255,255,255,.1);color:#eaf6f7;
+  border:1px solid rgba(255,255,255,.16);transition:background .15s ease,color .15s ease,transform .15s ease}
+.gloss-beat.passed{color:#9fd8dc;background:rgba(159,216,220,.14)}
+.gloss-beat.active{background:#ffd166;color:#073b4c;border-color:#ffd166;transform:translateY(-1px)}
+.clip-meta{color:#bcdde1;font-size:.88rem;margin-top:.3rem}
+.clip-pending{margin-top:.55rem}
+.clip-subtitle-box{background:#ffffff;border:1.5px solid var(--border);border-inline-start:4px solid var(--teal-dark);
+  border-radius:var(--radius-sm);padding:.75rem 1rem;margin-top:.85rem;transition:background .15s ease,border-color .15s ease}
+.clip-card.is-playing .clip-subtitle-box{background:var(--teal-soft);border-color:var(--teal-dark)}
+.clip-sub-label{font-size:.8rem;font-weight:800;color:var(--teal-dark);margin-bottom:.2rem}
+.clip-ar{margin:.15rem 0 .2rem}
+.clip-en{color:var(--ink-soft);font-size:1.02rem;margin:0}
+.clip-actions{display:flex;gap:.65rem;align-items:center;margin-top:.8rem;flex-wrap:wrap}
+.clip-actions .progress{flex:1;min-width:120px;margin:0}
+.clip-time{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86rem;font-weight:700;
+  color:var(--muted);font-variant-numeric:tabular-nums}
+.replay{min-height:52px}
 @media(max-width:560px){
   .clip-stage{grid-template-columns:1fr;text-align:center;justify-items:center}
   .ar{font-size:1.3rem}

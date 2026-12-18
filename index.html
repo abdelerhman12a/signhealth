@@ -12,19 +12,19 @@
 <link rel="stylesheet" href="css/tablet.css">
 <link rel="stylesheet" href="css/phone.css">
 <style>
-.honesty-card{display:flex;gap:1rem;align-items:flex-start;background:var(--amber-soft);
-  border:1.5px solid #e5c675;border-inline-start:5px solid var(--amber);border-radius:var(--radius);padding:1.1rem 1.25rem}
-.honesty-card .pictogram{width:54px;height:54px}
-.honesty-card h2{font-size:1.16rem;margin:0 0 .3rem}
-.honesty-card p{margin:0;color:var(--ink-soft)}
-.honesty-points{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.75rem}
-.honesty-points span{background:#fff;border:1.5px solid #e5c675;border-radius:var(--radius-tag);
-  padding:.28rem .75rem;font-weight:800;font-size:.9rem;color:#7a4d00;font-variant-numeric:tabular-nums}
+.honesty-bar{max-width:1180px;margin:.6rem auto 0;padding:0 1.1rem}
+.honesty-bar details{background:var(--amber-soft);border:1.5px solid #e5c675;border-inline-start:5px solid var(--amber);border-radius:var(--radius-sm);padding:.65rem 1rem}
+.honesty-bar summary{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;cursor:pointer;list-style:none;font-weight:800;color:#7a4d00}
+.honesty-bar summary::-webkit-details-marker{display:none}
+.honesty-points{display:flex;flex-wrap:wrap;gap:.4rem}
+.honesty-points span{background:#fff;border:1px solid #e5c675;border-radius:var(--radius-tag);
+  padding:.22rem .65rem;font-weight:800;font-size:.86rem;color:#7a4d00;font-variant-numeric:tabular-nums}
+.honesty-toggle{font-size:.86rem;color:var(--navy);text-decoration:underline}
+.honesty-body{margin-top:.75rem;padding-top:.75rem;border-top:1px solid #ecd28a;color:var(--ink-soft);font-size:.95rem}
 .pack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:1rem}
 .pack-grid .clip-card{margin:0}
 .load-error{text-align:center;padding:2.4rem 1.2rem}
-@media(max-width:560px){.honesty-card{flex-direction:column;align-items:flex-start}
-  .honesty-points{justify-content:flex-start}}
+@media(max-width:560px){.honesty-bar{padding-inline:.75rem}}
 </style>
 </head>
 <body>
@@ -45,58 +45,38 @@
   <button type="button" class="chip" id="exit-kiosk">إظهار الشرح الكامل</button>
 </nav>
 
-<section class="hero">
-  <h1>التواصل في الطوارئ <span class="accent">حقّ، مش رفاهية</span></h1>
-  <p class="lede">حزمة محتوى لغة إشارة مصرية موثّقة الإصدار، تعمل على تابلت المستشفى وتليفون المريض —
-  دون إنترنت، ودون أي بيانات شخصية، والمترجم البشري دائمًا على بُعد لمسة واحدة.</p>
-  <p class="lede-en" lang="en" dir="ltr">Versioned Egyptian Sign Language pack for the ER — hospital tablet + patient phone, fully offline, zero PII.</p>
-</section>
-
-<nav class="mode-cards" aria-label="اختر الوضع">
-  <button type="button" class="mode-card selected" data-mode="a">
-    <span class="mode-icon" data-icon="nurse"></span>
-    <span class="mode-title">تابلت المستشفى — الفرز</span>
-    <span class="mode-en" lang="en" dir="ltr">Shape A · Hospital Tablet Triage</span>
-    <span class="mode-desc">٦ خطوات: موافقة، لغة، خريطة جسم، ٨ أسئلة، ملخص تمريض عربي/إنجليزي، بطاقات خروج. يُمسح تلقائيًا بعد ١٥ دقيقة.</span>
-    <span class="mode-cta">ابدأ الفرز ←</span>
+<nav class="mode-switcher" aria-label="اختر الوضع">
+  <button type="button" class="mode-tab selected" data-mode="a">
+    <span class="mode-tab-ar">تابلت الفرز (التمريض والمريض)</span>
+    <span class="mode-tab-en" lang="en" dir="ltr">Shape A · Hospital Tablet</span>
   </button>
-  <button type="button" class="mode-card" data-mode="b">
-    <span class="mode-icon" data-icon="hand"></span>
-    <span class="mode-title">تليفون المريض</span>
-    <span class="mode-en" lang="en" dir="ltr">Shape B · Patient Phone PWA</span>
-    <span class="mode-desc">إعداد بـ٤ لمسات و٨ أوضاع تكيّف: ألم شديد، يد واحدة، نظر، قراءة صعبة، طفل، اضطراب… وبطاقات تُقرأ من متر.</span>
-    <span class="mode-cta">افتح وضع المريض ←</span>
+  <button type="button" class="mode-tab" data-mode="b">
+    <span class="mode-tab-ar">تليفون المريض</span>
+    <span class="mode-tab-en" lang="en" dir="ltr">Shape B · Patient Phone</span>
   </button>
-  <button type="button" class="mode-card" data-mode="pack">
-    <span class="mode-icon" data-icon="tests"></span>
-    <span class="mode-title">فاحص الحزمة</span>
-    <span class="mode-en" lang="en" dir="ltr">Pack Inspector</span>
-    <span class="mode-desc">الـ٢٥ عبارة السريرية بحالة تحققها الصريحة: كلها بانتظار تسجيل مُوقِّعين صمّ وترجمة عكسية.</span>
-    <span class="mode-cta">اعرض العبارات ←</span>
+  <button type="button" class="mode-tab" data-mode="pack">
+    <span class="mode-tab-ar">فاحص الحزمة (٢٥)</span>
+    <span class="mode-tab-en" lang="en" dir="ltr">Pack Inspector</span>
   </button>
-  <a class="mode-card" href="print_backup.html">
-    <span class="mode-icon" data-icon="schedule"></span>
-    <span class="mode-title">النسخة الورقية المغلّفة</span>
-    <span class="mode-en" lang="en" dir="ltr">Print Laminated Backup</span>
-    <span class="mode-desc">ورقة A3/A4 للفرز عند نفاد البطارية أو مسح ذاكرة المتصفح: خريطة جسم + ١٠ بطاقات أساسية.</span>
-    <span class="mode-cta">اطبع الورقة ←</span>
+  <a class="btn mode-tab" href="print_backup.html">
+    <span class="mode-tab-ar">النسخة الورقية</span>
+    <span class="mode-tab-en" lang="en" dir="ltr">Print Laminated</span>
   </a>
 </nav>
 
-<div class="honesty-strip">
-  <div class="honesty-card" role="note">
-    <span data-icon="consent"></span>
-    <div>
-      <h2>بصراحة كاملة قبل أن تبدأ</h2>
-      <p>هذه نسخة تجريبية (حزمة <bdi>0.1.0-prototype</bdi>): كل خانة فيديو هي بطاقة انتظار صريحة —
-      لا يوجد أفاتار ذكاء اصطناعي، ولا ترجمة إشارة حيّة مزعومة، ولا بيانات شخصية تُحفظ.
-      أداة مساعدة للتواصل فقط، ولا تحل أبدًا محل مترجم بشري مؤهل للموافقة الجراحية أو القانونية.</p>
+<div class="honesty-bar">
+  <details>
+    <summary>
       <div class="honesty-points">
         <span>٢٥ عبارة بانتظار تحقق الصمّ</span><span>صفر بيانات شخصية</span>
-        <span>يعمل دون إنترنت</span><span>مترجم بشري بلمسة واحدة</span>
+        <span>أوفلاين بالكامل</span><span>مترجم بشري بلمسة واحدة</span>
       </div>
+      <span class="honesty-toggle">الحدود السريرية والتفاصيل ▾</span>
+    </summary>
+    <div class="honesty-body" role="note">
+      <strong>بصراحة كاملة قبل أن تبدأ:</strong> هذه نسخة تجريبية (حزمة <bdi>0.1.0-prototype</bdi>): كل خانة فيديو هي بطاقة انتظار صريحة — لا يوجد أفاتار ذكاء اصطناعي، ولا ترجمة إشارة حيّة مزعومة، ولا بيانات شخصية تُحفظ. أداة مساعدة للتواصل فقط، ولا تحل أبدًا محل مترجم بشري مؤهل للموافقة الجراحية أو القانونية.
     </div>
-  </div>
+  </details>
 </div>
 
 <main>

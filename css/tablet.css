@@ -1,9 +1,21 @@
 /* Shape A — hospital tablet triage */
 .shape-a{padding:1.6rem}
-.step-rail{display:flex;gap:.45rem;margin:.4rem 0 1rem}
-.step-rail i{flex:1;height:8px;border-radius:4px;background:#dce9ec;transition:background .25s}
-.step-rail i.done{background:#35b5a5}
-.step-rail i.now{background:var(--teal-dark)}
+.step-rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.4rem;margin:.2rem 0 1rem}
+.step-node{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+.step-node i{display:block;height:6px;border-radius:4px;background:#dce9ec;transition:background .25s}
+.step-node.done i{background:#35b5a5}
+.step-node.now i{background:var(--teal-dark)}
+.step-node span{font-size:.82rem;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.step-node.done span{color:var(--teal-dark)}
+.step-node.now span{color:var(--navy)}
+.consent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:.9rem}
+.consent-grid .clip-card{margin:0}
+.nurse-handoff-banner{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;
+  background:var(--navy);color:#fff;padding:.8rem 1.1rem;border-radius:var(--radius-sm);font-weight:800;margin:.75rem 0}
+.q-progress{display:grid;grid-template-columns:repeat(8,1fr);gap:.35rem;margin:.4rem 0 .8rem}
+.q-progress i{display:block;height:5px;border-radius:3px;background:#dce9ec}
+.q-progress i.done{background:#35b5a5}
+.q-progress i.now{background:var(--teal-dark)}
 .step-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
 .step-head h2{font-size:clamp(1.5rem,4vw,2.1rem);margin:0}
 .step-meta{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
@@ -47,5 +59,5 @@
 .summary-row dt{font-weight:800;color:var(--ink-soft)}
 .summary-row dd{margin:0;font-size:1.18rem;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:.5rem}
 @media(max-width:860px){.body-wrap,.summary-grid{grid-template-columns:1fr}.shape-a{padding:1.05rem}}
-@media print{.topbar,.mode-cards,.hero,.honesty-strip,footer,.no-print{display:none!important}
+@media print{.topbar,.mode-switcher,.honesty-bar,footer,.no-print{display:none!important}
   body{background:#fff}.panel{border:none;box-shadow:none}}

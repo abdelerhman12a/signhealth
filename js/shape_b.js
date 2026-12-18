@@ -9,7 +9,7 @@ var CONDITIONS = [
   ["distressed", "مضطرب", "Distressed"], ["prefers_human", "أفضّل إنسانًا", "Prefers human"]];
 var profile = { locale: "esl", one_handed: false, literacy_level: "standard", residual_hearing: false,
   pain_level: 0, is_child: false, distressed: false, prefers_human: false, conditions: [] };
-var tab = "telling", tellingIndex = 0;
+var tab = "dealing", tellingIndex = 0;
 function has(c) { return profile.conditions.indexOf(c) > -1; }
 function syncProfile() {
   profile.one_handed = has("one_handed"); profile.is_child = has("child");
@@ -40,31 +40,18 @@ function render(root) {
   html += '<div class="phone-head hide-severe hide-distressed"><h2>تليفون المريض '
     + '<span class="muted">· Patient Phone</span></h2>'
     + '<p class="muted small">المستشفى: <bdi>' + esc(qs.get("hospital") || "demo") + '</bdi> · اللغة: <bdi>'
-    + esc(qs.get("locale") || profile.locale) + '</bdi> · ملفك يبقى على هذا الجهاز فقط (IndexedDB) — صفر بيانات شخصية</p>'
-    + '<button data-qr>محاكاة مسح QR عند مكتب الفرز</button></div>';
-  // 4-tap profile setup
-  html += '<section class="hide-severe hide-distressed"><h3 class="section-title">إعداد سريع بـ٤ لمسات '
-    + '<span class="muted small">· 30 seconds</span></h3><div class="setup-grid">'
-    + [["locale", "hand", "لغة الإشارة / عربي / EN", "اللغة: " + profile.locale],
-       ["one_handed", "hand", "يد واحدة حرة؟", "One hand?"],
-       ["low_literacy", "vision", "الصور أولًا؟", "Pictures first?"],
-       ["prefers_human", "interpreter", "مترجم بشري؟", "Human interpreter?"]]
-      .map(function (o, i) {
-        var on = o[0] !== "locale" && has(o[0]);
-        return '<button data-setup="' + o[0] + '" class="setup-card' + (on ? " selected" : "")
-          + '" aria-pressed="' + on + '">' + window.pictogramSVG(o[1], 56)
-          + '<span class="setup-ar">' + (i + 1) + ' · ' + o[2] + '</span>'
-          + '<span class="setup-en">' + o[3] + '</span></button>';
-      }).join("") + '</div></section>';
-  // condition switcher
-  html += '<h3 class="section-title hide-distressed hide-severe">أوضاع التكيّف '
-    + '<span class="muted small">· Adaptive modes</span></h3>'
-    + '<nav class="condition-bar hide-distressed hide-severe" aria-label="أوضاع التكيّف">'
-    + CONDITIONS.map(function (c) {
-        return '<button data-cond="' + c[0] + '" class="' + (has(c[0]) ? "selected" : "")
-          + '" aria-pressed="' + has(c[0]) + '">' + c[1]
-          + ' <span class="chip-en">' + c[2] + '</span></button>';
-      }).join("") + '</nav>';
+    + esc(qs.get("locale") || profile.locale) + '</bdi> · ملفك يبقى على هذا الجهاز فقط (IndexedDB) — صفر بيانات شخصية</p></div>';
+  // 4 quick emergency mode buttons immediately accessible
+  html += '<div class="quick-modes hide-distressed">'
+    + [["severe_pain", "ألم شديد", "Severe Pain"],
+       ["distressed", "تهدئة", "Calm Screen"],
+       ["one_handed", "يد واحدة", "One Hand"],
+       ["prefers_human", "أفضّل إنسانًا", "Human"]]
+      .map(function (c) {
+        return '<button type="button" data-cond="' + c[0] + '" class="' + (has(c[0]) ? "selected" : "")
+          + '" aria-pressed="' + has(c[0]) + '"><span>' + c[1] + '</span>'
+          + '<span class="chip-en">' + c[2] + '</span></button>';
+      }).join("") + '</div>';
   if (has("child"))
     html += '<p class="notice"><strong>وضع الوصي</strong> — يجب أن يبقى أحد الوالدين أو الوصي مع الطفل. '
       + '<span lang="en">Guardian Mode</span></p>';
@@ -119,11 +106,31 @@ function render(root) {
       + '<label class="med-photo">صورة علبة الدواء — معاينة محلية فقط، لا تُرفع أبدًا'
       + '<input type="file" accept="image/*" data-medphoto></label><div id="med-preview"></div></section>';
   }
-  html += '<section class="hide-severe hide-distressed"><h3 class="section-title">انقل ملفك لتليفون آخر دون حساب</h3>'
-    + '<div class="grid"><button data-export>تصدير كود الملف</button>'
+  html += '<details class="sh-drawer hide-severe hide-distressed"><summary>إعداد سريع بـ٤ لمسات وجميع أوضاع التكيّف (٨) · Setup &amp; Modes</summary>'
+    + '<div class="setup-grid">'
+    + [["locale", "hand", "لغة الإشارة / عربي / EN", "اللغة: " + profile.locale],
+       ["one_handed", "hand", "يد واحدة حرة؟", "One hand?"],
+       ["low_literacy", "vision", "الصور أولًا؟", "Pictures first?"],
+       ["prefers_human", "interpreter", "مترجم بشري؟", "Human interpreter?"]]
+      .map(function (o, i) {
+        var on = o[0] !== "locale" && has(o[0]);
+        return '<button data-setup="' + o[0] + '" class="setup-card' + (on ? " selected" : "")
+          + '" aria-pressed="' + on + '">' + window.pictogramSVG(o[1], 56)
+          + '<span class="setup-ar">' + (i + 1) + ' · ' + o[2] + '</span>'
+          + '<span class="setup-en">' + o[3] + '</span></button>';
+      }).join("") + '</div>'
+    + '<nav class="condition-bar" aria-label="أوضاع التكيّف">'
+    + CONDITIONS.map(function (c) {
+        return '<button data-cond="' + c[0] + '" class="' + (has(c[0]) ? "selected" : "")
+          + '" aria-pressed="' + has(c[0]) + '">' + c[1]
+          + ' <span class="chip-en">' + c[2] + '</span></button>';
+      }).join("") + '</nav></details>'
+    + '<details class="sh-drawer hide-severe hide-distressed"><summary>نقل ملفك لتليفون آخر / محاكاة QR · Transfer &amp; QR</summary>'
+    + '<div class="grid" style="margin-top:.65rem"><button data-qr>محاكاة مسح QR عند مكتب الفرز</button>'
+    + '<button data-export>تصدير كود الملف</button>'
     + '<div class="inline-code-row"><input class="inline-input" id="import-code-input" dir="ltr" placeholder="الصق كود الملف · Paste profile code">'
     + '<button data-import>تطبيق الكود · Apply</button></div></div>'
-    + '<p class="muted" id="profile-code" dir="ltr" style="word-break:break-all"></p></section>';
+    + '<p class="muted" id="profile-code" dir="ltr" style="word-break:break-all"></p></details>';
   html += interpreterFooter() + '</div></div>';
   root.innerHTML = html;
 
@@ -165,12 +172,14 @@ function render(root) {
         + '<p class="ar" dir="rtl" lang="ar">' + esc(ph.ar) + '</p>'
         + '<p class="fs-en" lang="en" dir="ltr">' + esc(ph.en) + '</p>'
         + '<div style="display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;max-width:760px;margin-inline:auto;width:100%">'
-        + '<button type="button" class="primary" data-fs-speak style="flex:1 1 240px;min-height:68px;font-size:1.2rem">🔊 اقرأ للممرض بالصوت · Speak Aloud</button>'
+        + '<button type="button" class="primary" data-fs-speak style="flex:1 1 240px;min-height:68px;font-size:1.15rem">اقرأ للممرض بالصوت · Speak Aloud</button>'
+        + '<button type="button" data-fs-contrast style="flex:0 1 220px;min-height:68px;font-size:1.05rem">تباين عالي · High Contrast</button>'
         + '</div>'
         + window.SHPack.clipCard(ph)
         + '<button class="primary" data-close>إغلاق · Close</button>';
       ov.querySelector(".pictogram").style.marginInline = "auto";
       ov.querySelector("[data-fs-speak]").addEventListener("click", function () { speak(ph.ar); });
+      ov.querySelector("[data-fs-contrast]").addEventListener("click", function () { ov.classList.toggle("fs-dark"); });
       ov.querySelector("[data-close]").addEventListener("click", function () { ov.remove(); });
       document.body.appendChild(ov);
       ov.querySelector("[data-close]").focus();

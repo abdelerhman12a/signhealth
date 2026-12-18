@@ -71,15 +71,21 @@ function summaryFields() {
     comm_preference: a.q_hearing || state.language, duration: a.q_duration || null,
     pregnancy: a.q_pregnancy || null, previous_surgery: a.q_surgery || null };
 }
+var STEP_LABELS = ["١ موافقة", "٢ لغة", "٣ الألم", "٤ أسئلة", "٥ ملخص التمريض", "٦ خروج"];
 function head(title) {
   var rail = "";
-  for (var i = 1; i <= 6; i++)
-    rail += '<i class="' + (i < state.step ? "done" : i === state.step ? "now" : "") + '"></i>';
-  return '<div class="step-rail" aria-hidden="true">' + rail + '</div>'
+  for (var i = 1; i <= 6; i++) {
+    var cls = i < state.step ? "done" : i === state.step ? "now" : "";
+    rail += '<div class="step-node ' + cls + '"><i></i><span>' + STEP_LABELS[i - 1] + '</span></div>';
+  }
+  return '<div class="step-rail" aria-label="خطوات الفرز">' + rail + '</div>'
     + '<div class="step-head"><h2>' + title + '</h2>'
     + '<span class="step-meta"><span class="badge ready">الخطوة ' + state.step + ' من ٦</span>'
     + '<span class="idle-pill">مسح تلقائي بعد <span id="idle-countdown">15:00</span></span></span></div>'
     + '<p class="muted small">رموز فقط — صفر بيانات شخصية · Codes only, zero PII</p>';
+}
+function backBtn() {
+  return '<button type="button" data-prev>→ الخطوة السابقة · Back</button>';
 }
 function interpreterBtn() {
   return '<button type="button" class="danger big" data-interpreter>مترجم بشري الآن · Human Interpreter — لمسة واحدة</button>';
@@ -89,7 +95,9 @@ function render(root) {
   var p = window.SHPack.phrase, html = '<div class="shape-a panel">';
   if (state.step === 1) {
     html += head("الموافقة <span class=\"muted\">· Consent</span>")
+      + '<div class="consent-grid">'
       + window.SHPack.clipCard(p("consent_aid")) + window.SHPack.clipCard(p("consent_interpreter"))
+      + '</div>'
       + '<p class="notice"><strong>أداة مساعدة للتواصل فقط — لا تحل أبدًا محل مترجم بشري مؤهل للموافقة الجراحية أو القانونية.</strong><br>'
       + '<span lang="en" dir="ltr">Communication aid only — never replaces a qualified human interpreter for surgical or legal consent.</span></p>'
       + '<div class="action-row"><button class="primary big" data-next>أوافق، نبدأ ←</button>'
@@ -105,7 +113,7 @@ function render(root) {
             + window.pictogramSVG(o[1], 72)
             + '<span class="opt-ar">' + o[2] + '</span><span class="opt-en">' + o[3] + '</span></button>';
         }).join("")
-      + '</div><div class="action-row"><button class="primary big" data-next>متابعة ←</button>'
+      + '</div><div class="action-row">' + backBtn() + '<button class="primary big" data-next>متابعة ←</button>'
       + interpreterBtn() + '</div>';
   } else if (state.step === 3) {
     var rf = redFlags();
@@ -119,11 +127,14 @@ function render(root) {
       + '</p>'
       + (rf.length ? '<p class="redflag">علامة خطر: ' + rf.join("، ")
           + ' — صعّد فورًا واطلب مترجمًا بشريًا</p>' : "")
-      + '<div class="action-row"><button class="primary big" data-next ' + (state.region ? "" : "disabled")
+      + '<div class="action-row">' + backBtn() + '<button class="primary big" data-next ' + (state.region ? "" : "disabled")
       + '>متابعة ←</button>' + interpreterBtn() + '</div></div></div>';
   } else if (state.step === 4) {
-    var q = QUESTIONS[state.qIndex], phrase = p(q.id);
-    html += head("سؤال " + (state.qIndex + 1) + " من ٨") + window.SHPack.clipCard(phrase);
+    var q = QUESTIONS[state.qIndex], phrase = p(q.id), qp = "";
+    for (var qi = 0; qi < 8; qi++) qp += '<i class="' + (qi < state.qIndex ? "done" : qi === state.qIndex ? "now" : "") + '"></i>';
+    html += head("سؤال " + (state.qIndex + 1) + " من ٨")
+      + '<div class="q-progress" aria-hidden="true">' + qp + '</div>'
+      + window.SHPack.clipCard(phrase);
     if (q.faces) {
       html += '<div class="face-grid">';
       for (var i = 1; i <= 5; i++)
@@ -141,7 +152,8 @@ function render(root) {
       }).join("") + '</div>';
     }
     html += '<div class="action-row">'
-      + (state.qIndex > 0 ? '<button data-qback>→ رجوع</button>' : "")
+      + (state.qIndex > 0 ? '<button type="button" data-qback>→ السؤال السابق</button>' : backBtn())
+      + '<button type="button" data-qskip>تخطي السؤال · Skip</button>'
       + interpreterBtn() + '</div>';
   } else if (state.step === 5) {
     var s = window.SHStore.makeSummary(summaryFields());
@@ -173,6 +185,7 @@ function render(root) {
         + '</dl></div>';
     }
     html += head("ملخص التمريض <span class=\"muted\">· Nurse Summary</span>")
+      + '<div class="nurse-handoff-banner"><span>سلّم التابلت للممرض الآن</span><span lang="en" dir="ltr">Hand Tablet to Triage Nurse</span></div>'
       + '<div class="acuity-banner ' + acuity.cls + '"><span>' + acuity.ar + '</span><span lang="en" dir="ltr">' + acuity.en + '</span></div>'
       + '<div class="summary-grid">' + col(true) + col(false) + '</div>'
       + '<div class="gahar-stamp"><div class="gahar-meta">'
@@ -182,13 +195,13 @@ function render(root) {
       + '<span>Pack: ' + esc((sess && sess.pack_version) || "0.1.0-prototype") + '</span>'
       + '<span>' + esc((s.generated_at || "").slice(0, 19).replace("T", " ")) + 'Z</span>'
       + '</div><button type="button" class="primary no-print" id="copy-sbar-btn">نسخ ملخص التمريض للـ EMR · Copy SBAR</button></div>'
-      + '<div class="action-row no-print"><button onclick="window.print()">طباعة / تصوير الملخص</button>'
+      + '<div class="action-row no-print">' + backBtn() + '<button onclick="window.print()">طباعة / تصوير الملخص</button>'
       + '<button class="primary big" data-next>بطاقات الخروج ←</button>'
       + '<button class="danger" data-wipe>مسح الجلسة الآن</button>' + interpreterBtn() + '</div>';
   } else {
     html += head("الخروج <span class=\"muted\">· Discharge</span>")
       + window.SHPack.clipCard(p("dis_meds")) + window.SHPack.clipCard(p("dis_return"))
-      + '<div class="action-row no-print"><button onclick="window.print()">طباعة / تصوير البطاقات</button>'
+      + '<div class="action-row no-print">' + backBtn() + '<button onclick="window.print()">طباعة / تصوير البطاقات</button>'
       + '<button class="danger" data-wipe>مسح الجلسة الآن</button>' + interpreterBtn() + '</div>';
   }
   html += '</div>'; root.innerHTML = html;
@@ -205,6 +218,12 @@ function render(root) {
   }
   root.querySelectorAll("[data-qback]").forEach(function (b) {
     b.addEventListener("click", function () { state.qIndex = Math.max(0, state.qIndex - 1); render(root); });
+  });
+  root.querySelectorAll("[data-qskip]").forEach(function (b) {
+    b.addEventListener("click", function () { if (state.qIndex < 7) state.qIndex++; else state.step = 5; render(root); });
+  });
+  root.querySelectorAll("[data-prev]").forEach(function (b) {
+    b.addEventListener("click", function () { state.step = Math.max(1, state.step - 1); render(root); });
   });
   root.querySelectorAll("[data-next]").forEach(function (b) {
     b.addEventListener("click", function () { state.step = Math.min(6, state.step + 1); render(root); });

@@ -1,0 +1,32 @@
+{
+ "background_color": "#f4f8fa",
+ "description": "Offline-first Egyptian Sign Language emergency communication aid. Communication aid only; never replaces a qualified human interpreter.",
+ "dir": "auto",
+ "display": "standalone",
+ "icons": [
+  {
+   "src": "assets/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ],
+ "lang": "ar-EG",
+ "name": "SignHealth — ESL Emergency Communication Aid",
+ "scope": "./",
+ "short_name": "SignHealth",
+ "start_url": "./index.html",
+ "theme_color": "#0b3d5c"
+}

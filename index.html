@@ -12,19 +12,19 @@
 <link rel="stylesheet" href="css/tablet.css">
 <link rel="stylesheet" href="css/phone.css">
 <style>
-.honesty-card{display:flex;gap:1rem;align-items:flex-start;background:linear-gradient(160deg,#fffdf4,#fff6dd);
-  border:1.5px solid #ecd28a;border-radius:var(--radius);padding:1.15rem 1.3rem;box-shadow:var(--shadow)}
-.honesty-card .pictogram{width:58px;height:58px}
-.honesty-card h2{font-size:1.22rem;margin:0 0 .3rem}
+.honesty-card{display:flex;gap:1rem;align-items:flex-start;background:var(--amber-soft);
+  border:1.5px solid #e5c675;border-inline-start:5px solid var(--amber);border-radius:var(--radius);padding:1.1rem 1.25rem}
+.honesty-card .pictogram{width:54px;height:54px}
+.honesty-card h2{font-size:1.16rem;margin:0 0 .3rem}
 .honesty-card p{margin:0;color:var(--ink-soft)}
-.honesty-points{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}
-.honesty-points span{background:#fff;border:1.5px solid #ecd28a;border-radius:999px;
-  padding:.32rem .85rem;font-weight:800;font-size:.94rem;color:#7a4d00}
+.honesty-points{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.75rem}
+.honesty-points span{background:#fff;border:1.5px solid #e5c675;border-radius:var(--radius-tag);
+  padding:.28rem .75rem;font-weight:800;font-size:.9rem;color:#7a4d00;font-variant-numeric:tabular-nums}
 .pack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:1rem}
 .pack-grid .clip-card{margin:0}
 .load-error{text-align:center;padding:2.4rem 1.2rem}
-@media(max-width:560px){.honesty-card{flex-direction:column;align-items:center;text-align:center}
-  .honesty-points{justify-content:center}}
+@media(max-width:560px){.honesty-card{flex-direction:column;align-items:flex-start}
+  .honesty-points{justify-content:flex-start}}
 </style>
 </head>
 <body>

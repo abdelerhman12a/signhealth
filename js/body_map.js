@@ -68,30 +68,31 @@ function renderBodyMap(el, onSelect, selected) {
       + '" tabindex="0" role="button" aria-pressed="' + sel + '" aria-label="' + meta[1] + " " + meta[2] + '">'
       + regionShape(id, cx) + '</g></g>';
   }
-  var svg = '<svg class="body-map" viewBox="0 0 400 430" role="group" aria-label="خريطة الجسم — Body map">'
+  function T(ar, en) { return window.SHLang ? window.SHLang.t(ar, en) : ar; }
+  var svg = '<svg class="body-map" viewBox="0 0 400 430" role="group" aria-label="' + T("خريطة الجسم", "Body map") + '">'
     + '<defs><linearGradient id="bm-bg" x1="0" y1="0" x2="0" y2="1">'
     + '<stop offset="0" stop-color="#eef7f8"/><stop offset="1" stop-color="#dceef0"/></linearGradient></defs>'
     + '<rect x="2" y="2" width="396" height="426" rx="24" fill="url(#bm-bg)"/>'
     + silhouette(118, false) + silhouette(302, true)
     + front.map(function (id) { return regionEl(id, 118); }).join("")
     + regionEl("back", 302)
-    + '<text class="bm-caption" x="118" y="420" text-anchor="middle">من الأمام · Front</text>'
-    + '<text class="bm-caption" x="302" y="420" text-anchor="middle">من الخلف · Back</text>'
+    + '<text class="bm-caption" x="118" y="420" text-anchor="middle">' + T("من الأمام", "Front") + '</text>'
+    + '<text class="bm-caption" x="302" y="420" text-anchor="middle">' + T("من الخلف", "Back") + '</text>'
     + '</svg>';
-  var legend = '<div class="region-legend" role="group" aria-label="مناطق الجسم">'
+  var legend = '<div class="region-legend" role="group" aria-label="' + T("مناطق الجسم", "Body regions") + '">'
     + REGIONS.map(function (r) {
         return '<button type="button" data-region-btn="' + r[0] + '" class="chip'
           + (selected.region === r[0] ? " selected" : "") + '" aria-pressed="' + (selected.region === r[0]) + '">'
-          + r[1] + ' <span class="chip-en">' + r[2] + '</span></button>';
+          + T(r[1], r[2]) + '</button>';
       }).join("") + '</div>';
   el.innerHTML = svg + legend
-    + '<p class="modifier-title">نوع الألم <span>· Pain type</span></p>'
+    + '<p class="modifier-title">' + T("نوع الألم", "Pain type") + '</p>'
     + '<div class="modifier-grid">'
     + MODIFIERS.map(function (m) {
         var on = (selected.modifiers || []).indexOf(m[0]) > -1;
         return '<button type="button" data-modifier="' + m[0] + '" class="modifier-card' + (on ? " selected" : "")
-          + '" aria-pressed="' + on + '">' + window.pictogramSVG(m[0], 56)
-          + '<span class="modifier-ar">' + m[1] + '</span><span class="modifier-en">' + m[2] + '</span></button>';
+          + '" aria-pressed="' + on + '">' + window.pictogramSVG(m[0], 54)
+          + '<span class="modifier-ar">' + T(m[1], m[2]) + '</span></button>';
       }).join("") + '</div>';
   function pickRegion(id) {
     el.querySelectorAll(".region").forEach(function (x) {

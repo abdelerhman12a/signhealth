@@ -42,14 +42,17 @@ function esc(s) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
   });
 }
+function T(ar, en) { return window.SHLang ? window.SHLang.t(ar, en) : ar; }
 function clipCard(p) {
   if (!p) return "";
+  var isEn = window.SHLang && window.SHLang.isEn();
   var tokens = String(p.esl_gloss_note || "").trim().split(/\s+/).filter(Boolean);
   var beatsHtml = tokens.map(function (t, i) {
     return '<span class="gloss-beat" data-beat="' + i + '">' + esc(t) + '</span>';
   }).join(" ");
   var dur = Number(p.duration_sec || 6);
-  return '<section class="clip-card" data-clip-id="' + esc(p.id) + '" aria-label="بطاقة عرض حركي بلغة الإشارة — بانتظار تسجيل أصمّ">'
+  var text = isEn ? p.en : p.ar;
+  return '<section class="clip-card" data-clip-id="' + esc(p.id) + '" aria-label="' + T("بطاقة عرض حركي", "Sign cue card") + '">'
     + '<div class="clip-stage">'
     + '<div class="clip-motion-box">'
     + '<div class="motion-glyph">' + window.pictogramSVG(p.pictogram_id, 92) + '</div>'
@@ -59,22 +62,20 @@ function clipCard(p) {
     + '</svg>'
     + '<span class="motion-frame-tag">0 / ' + (tokens.length || 1) + '</span>'
     + '</div>'
-    + '<div><div class="clip-gloss-label">ESL Motion Storyboard · عرض حركي إرشادي</div>'
+    + '<div><div class="clip-gloss-label">' + T("عرض حركي إرشادي", "ESL Motion Cue") + '</div>'
     + '<div class="gloss-beats" lang="en" dir="ltr">' + beatsHtml + '</div>'
-    + '<div class="clip-meta">المُوقِّع: ' + esc(p.signer_id) + ' · ' + esc(p.region)
-    + ' · يلزم مُوقِّعان أصمّان + ترجمة عكسية</div>'
-    + '<span class="badge clip-pending">بانتظار تسجيل مُوقِّع أصمّ · PENDING_DEAF_VALIDATION</span>'
+    + '<div class="clip-meta">' + esc(p.signer_id) + ' · ' + esc(p.region) + '</div>'
+    + '<span class="badge clip-pending">' + T("بانتظار تحقق الصمّ", "PENDING_DEAF_VALIDATION") + '</span>'
     + '</div></div>'
     + '<div class="clip-subtitle-box">'
-    + '<div class="clip-sub-label">ترجمة للتمريض · Nurse Translation</div>'
-    + '<p class="ar clip-ar" dir="rtl" lang="ar">' + esc(p.ar) + '</p>'
-    + '<p class="clip-en" lang="en" dir="ltr">' + esc(p.en) + '</p>'
+    + '<div class="clip-sub-label">' + T("للتمريض والمريض", "Nurse & Patient") + '</div>'
+    + '<p class="' + (isEn ? "clip-en" : "ar clip-ar") + '" dir="' + (isEn ? "ltr" : "rtl") + '" lang="' + (isEn ? "en" : "ar") + '">' + esc(text) + '</p>'
     + '</div>'
     + '<div class="clip-actions">'
     + '<div class="progress" aria-hidden="true"><i></i></div>'
     + '<span class="clip-time" dir="ltr">0.0s / ' + dur.toFixed(1) + 's</span>'
-    + '<button type="button" class="replay primary" data-replay="' + esc(p.id) + '" data-dur="' + dur + '">▶ عرض / إعادة العرض الحركي · Play Motion</button>'
-    + '<button type="button" class="chip" data-slow aria-pressed="false">بطيء 0.75x · Slow</button>'
+    + '<button type="button" class="replay primary" data-replay="' + esc(p.id) + '" data-dur="' + dur + '">' + T("▶ عرض الحركة", "▶ Play Motion") + '</button>'
+    + '<button type="button" class="chip" data-slow aria-pressed="false">0.75x</button>'
     + '</div>'
     + '</section>';
 }
@@ -85,7 +86,7 @@ function stopCard(card) {
   activeClips.delete(card);
   card.classList.remove("is-playing");
   var btn = card.querySelector("[data-replay]");
-  if (btn) btn.textContent = "▶ إعادة العرض · Replay";
+  if (btn) btn.textContent = T("▶ إعادة العرض", "▶ Replay");
 }
 function playCard(card) {
   if (activeClips.has(card)) { stopCard(card); return; }
@@ -101,7 +102,7 @@ function playCard(card) {
   var totalBeats = beats.length || 1;
   var start = performance.now();
   card.classList.add("is-playing");
-  if (btn) btn.textContent = "■ إيقاف · Stop";
+  if (btn) btn.textContent = T("■ إيقاف", "■ Stop");
   function step(now) {
     if (!document.body.contains(card)) { stopCard(card); return; }
     var elapsed = now - start;

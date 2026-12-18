@@ -1,8 +1,9 @@
-// Shape A: Hospital Tablet 6-step flow. Codes only, zero PII, interpreter 1 tap.
+// Shape A: Hospital Tablet 6-step flow. Codes only, zero PII, single active language.
 (function () {
 "use strict";
 var esc = function (s) { return window.SHPack.esc(s); };
-var state = null, countdownTimer = null;
+var T = function (ar, en) { return window.SHLang ? window.SHLang.t(ar, en) : ar; };
+var state = null, countdownTimer = null, summaryLang = null;
 function fresh() { return { step: 1, language: "esl", region: null, modifiers: [], answers: {}, qIndex: 0 }; }
 var QUESTIONS = [
   { id: "q_duration", options: [["<1h", "أقل من ساعة", "< 1 hour"], ["today", "اليوم", "Today"], ["days", "من أيام", "Days"], ["week+", "أسبوع أو أكثر", "Week+"]] },
@@ -14,22 +15,36 @@ var QUESTIONS = [
   { id: "q_hearing", options: [["esl", "لغة الإشارة", "ESL"], ["arabic_text", "نص عربي", "Arabic text"], ["lip_read", "قراءة الشفاه", "Lip-read"], ["some_hearing", "سمع جزئي", "Some hearing"]] },
   { id: "q_redflag", options: [["no", "لا", "No"], ["chest_pain", "ألم صدر", "Chest pain"], ["breathing", "صعوبة تنفس", "Breathing difficulty"], ["both", "كلاهما", "Both"]] }
 ];
-var FACE_LABELS = ["خفيف", "محتمل", "متوسط", "شديد", "لا يُحتمل"];
+var FACE_LABELS_AR = ["خفيف", "محتمل", "متوسط", "شديد", "لا يُحتمل"];
+var FACE_LABELS_EN = ["Mild", "Bearable", "Moderate", "Severe", "Unbearable"];
 var REGION_AR = { head: "الرأس", chest: "الصدر", ruq: "أعلى البطن يمين", luq: "أعلى البطن شمال",
   rlq: "أسفل البطن يمين", llq: "أسفل البطن شمال", back: "الظهر", arm_left: "الذراع الشمال",
   arm_right: "الذراع اليمين", leg_left: "الرجل الشمال", leg_right: "الرجل اليمين" };
+var REGION_EN = { head: "Head", chest: "Chest", ruq: "RUQ Abdomen", luq: "LUQ Abdomen",
+  rlq: "RLQ Abdomen", llq: "LLQ Abdomen", back: "Back", arm_left: "Left Arm",
+  arm_right: "Right Arm", leg_left: "Left Leg", leg_right: "Right Leg" };
 var MOD_AR = { sharp: "حاد", burning: "حارق", pressure: "ضغط", numbness: "تنميل" };
+var MOD_EN = { sharp: "Sharp", burning: "Burning", pressure: "Pressure", numbness: "Numbness" };
 var CODE_AR = {
   "<1h": "أقل من ساعة", today: "اليوم", days: "من أيام", "week+": "أسبوع أو أكثر",
   none: "لا يوجد", penicillin: "بنسلين", other: "دواء آخر", unknown: "غير معروف",
-  daily: "أدوية يومية", photo: "صورة الدواء متاحة",
+  daily: "أدوية يومية", photo: "صورة متاحة",
   no: "لا", yes: "نعم", maybe: "ربما", na: "لا ينطبق",
   esl: "لغة الإشارة المصرية", arabic_text: "نص عربي", lip_read: "قراءة الشفاه", some_hearing: "سمع جزئي",
-  chest_pain: "ألم صدر", breathing: "صعوبة تنفس", both: "ألم صدر + صعوبة تنفس"
+  chest_pain: "ألم صدر", breathing: "صعوبة تنفس", both: "ألم صدر + تنفس"
 };
-function arCode(c) {
+var CODE_EN = {
+  "<1h": "< 1 hour", today: "Today", days: "Days", "week+": "Week+",
+  none: "None", penicillin: "Penicillin", other: "Other drug", unknown: "Unknown",
+  daily: "Daily meds", photo: "Photo available",
+  no: "No", yes: "Yes", maybe: "Maybe", na: "N/A",
+  esl: "Egyptian Sign Language", arabic_text: "Arabic text", lip_read: "Lip-read", some_hearing: "Some hearing",
+  chest_pain: "Chest pain", breathing: "Breathing difficulty", both: "Chest pain + Breathing"
+};
+function arCode(c, rtl) {
   if (!c) return "—";
-  return CODE_AR[c] ? CODE_AR[c] + " (" + c + ")" : c;
+  var map = rtl ? CODE_AR : CODE_EN;
+  return map[c] || c;
 }
 function computeAcuity(s) {
   var rf = s.red_flags || [];
@@ -71,138 +86,145 @@ function summaryFields() {
     comm_preference: a.q_hearing || state.language, duration: a.q_duration || null,
     pregnancy: a.q_pregnancy || null, previous_surgery: a.q_surgery || null };
 }
-var STEP_LABELS = ["١ موافقة", "٢ لغة", "٣ الألم", "٤ أسئلة", "٥ ملخص التمريض", "٦ خروج"];
 function head(title) {
+  var labels = window.SHLang && window.SHLang.isEn()
+    ? ["1 Consent", "2 Language", "3 Pain", "4 Questions", "5 Summary", "6 Discharge"]
+    : ["١ موافقة", "٢ لغة", "٣ الألم", "٤ أسئلة", "٥ الملخص", "٦ خروج"];
   var rail = "";
   for (var i = 1; i <= 6; i++) {
     var cls = i < state.step ? "done" : i === state.step ? "now" : "";
-    rail += '<div class="step-node ' + cls + '"><i></i><span>' + STEP_LABELS[i - 1] + '</span></div>';
+    rail += '<div class="step-node ' + cls + '"><i></i><span>' + labels[i - 1] + '</span></div>';
   }
-  return '<div class="step-rail" aria-label="خطوات الفرز">' + rail + '</div>'
+  return '<div class="step-rail" aria-label="' + T("خطوات الفرز", "Triage steps") + '">' + rail + '</div>'
     + '<div class="step-head"><h2>' + title + '</h2>'
-    + '<span class="step-meta"><span class="badge ready">الخطوة ' + state.step + ' من ٦</span>'
-    + '<span class="idle-pill">مسح تلقائي بعد <span id="idle-countdown">15:00</span></span></span></div>'
-    + '<p class="muted small">رموز فقط — صفر بيانات شخصية · Codes only, zero PII</p>';
+    + '<span class="step-meta"><span class="badge ready">' + T("الخطوة " + state.step + " من ٦", "Step " + state.step + " of 6") + '</span>'
+    + '<span class="idle-pill">' + T("مسح بعد ", "Auto-wipe ") + '<span id="idle-countdown">15:00</span></span></span></div>'
+    + '<p class="muted small">' + T("رموز فقط — صفر بيانات شخصية", "Codes only — zero PII") + '</p>';
 }
 function backBtn() {
-  return '<button type="button" data-prev>→ الخطوة السابقة · Back</button>';
+  return '<button type="button" data-prev>' + T("← السابق", "← Back") + '</button>';
 }
 function interpreterBtn() {
-  return '<button type="button" class="danger big" data-interpreter>مترجم بشري الآن · Human Interpreter — لمسة واحدة</button>';
+  return '<button type="button" class="danger big" data-interpreter>' + T("مترجم بشري الآن", "Human Interpreter") + '</button>';
 }
 function render(root) {
   if (!state) state = fresh();
+  var isEn = window.SHLang && window.SHLang.isEn();
   var p = window.SHPack.phrase, html = '<div class="shape-a panel">';
   if (state.step === 1) {
-    html += head("الموافقة <span class=\"muted\">· Consent</span>")
+    html += head(T("الموافقة", "Consent"))
       + '<div class="consent-grid">'
       + window.SHPack.clipCard(p("consent_aid")) + window.SHPack.clipCard(p("consent_interpreter"))
       + '</div>'
-      + '<p class="notice"><strong>أداة مساعدة للتواصل فقط — لا تحل أبدًا محل مترجم بشري مؤهل للموافقة الجراحية أو القانونية.</strong><br>'
-      + '<span lang="en" dir="ltr">Communication aid only — never replaces a qualified human interpreter for surgical or legal consent.</span></p>'
-      + '<div class="action-row"><button class="primary big" data-next>أوافق، نبدأ ←</button>'
-      + '<button class="danger big" data-interpreter>أرفض — أطلب مترجمًا بشريًا</button></div>';
+      + '<p class="notice">' + T("أداة مساعدة فقط — لا تحل محل مترجم بشري للموافقة الجراحية أو القانونية.", "Communication aid only — never replaces a qualified human interpreter for surgical or legal consent.") + '</p>'
+      + '<div class="action-row"><button class="primary big" data-next>' + T("أوافق، ابدأ", "Agree & Start") + '</button>'
+      + '<button class="danger big" data-interpreter>' + T("أطلب مترجمًا بشريًا", "Request Interpreter") + '</button></div>';
   } else if (state.step === 2) {
-    html += head("لغة التواصل <span class=\"muted\">· Language</span>") + '<div class="grid">'
+    html += head(T("لغة التواصل", "Language")) + '<div class="grid">'
       + [["esl", "hand", "لغة الإشارة المصرية", "Egyptian Sign Language"],
-         ["arabic", "write", "نص عربي", "Arabic text"],
-         ["english", "write", "English text", "نص إنجليزي"]]
+         ["arabic", "write", "نص عربي", "Arabic Text"],
+         ["english", "write", "نص إنجليزي", "English Text"]]
         .map(function (o) {
           return '<button data-lang="' + o[0] + '" class="option-card lang-card'
             + (state.language === o[0] ? " selected" : "") + '" aria-pressed="' + (state.language === o[0]) + '">'
-            + window.pictogramSVG(o[1], 72)
-            + '<span class="opt-ar">' + o[2] + '</span><span class="opt-en">' + o[3] + '</span></button>';
+            + window.pictogramSVG(o[1], 68)
+            + '<span class="opt-ar">' + T(o[2], o[3]) + '</span></button>';
         }).join("")
-      + '</div><div class="action-row">' + backBtn() + '<button class="primary big" data-next>متابعة ←</button>'
+      + '</div><div class="action-row">' + backBtn() + '<button class="primary big" data-next>' + T("متابعة", "Continue") + '</button>'
       + interpreterBtn() + '</div>';
   } else if (state.step === 3) {
     var rf = redFlags();
-    html += head("أين الألم؟ <span class=\"muted\">· Where is the pain?</span>")
+    var rMap = isEn ? REGION_EN : REGION_AR;
+    var mMap = isEn ? MOD_EN : MOD_AR;
+    html += head(T("أين الألم؟", "Where is the pain?"))
       + '<div class="body-wrap"><div id="body-map"></div><div>'
       + '<p class="region-status" id="region-label">'
       + (state.region
-          ? "المكان: " + REGION_AR[state.region]
-            + (state.modifiers.length ? " · النوع: " + state.modifiers.map(function (m) { return MOD_AR[m]; }).join("، ") : " · اختر نوع الألم")
-          : "المس مكان الألم على الجسم، ثم اختر نوعه")
+          ? T("المكان: ", "Region: ") + rMap[state.region]
+            + (state.modifiers.length ? " · " + state.modifiers.map(function (m) { return mMap[m]; }).join("، ") : " · " + T("اختر نوع الألم", "Select pain type"))
+          : T("المس مكان الألم على الجسم", "Tap pain location on body map"))
       + '</p>'
-      + (rf.length ? '<p class="redflag">علامة خطر: ' + rf.join("، ")
-          + ' — صعّد فورًا واطلب مترجمًا بشريًا</p>' : "")
+      + (rf.length ? '<p class="redflag">' + T("علامة خطر: ", "Red flag: ") + rf.join(", ")
+          + T(" — اطلب مترجمًا فورًا", " — escalate immediately") + '</p>' : "")
       + '<div class="action-row">' + backBtn() + '<button class="primary big" data-next ' + (state.region ? "" : "disabled")
-      + '>متابعة ←</button>' + interpreterBtn() + '</div></div></div>';
+      + '>' + T("متابعة", "Continue") + '</button>' + interpreterBtn() + '</div></div></div>';
   } else if (state.step === 4) {
     var q = QUESTIONS[state.qIndex], phrase = p(q.id), qp = "";
+    var fLabels = isEn ? FACE_LABELS_EN : FACE_LABELS_AR;
     for (var qi = 0; qi < 8; qi++) qp += '<i class="' + (qi < state.qIndex ? "done" : qi === state.qIndex ? "now" : "") + '"></i>';
-    html += head("سؤال " + (state.qIndex + 1) + " من ٨")
+    html += head(T("سؤال " + (state.qIndex + 1) + " من ٨", "Question " + (state.qIndex + 1) + " of 8"))
       + '<div class="q-progress" aria-hidden="true">' + qp + '</div>'
       + window.SHPack.clipCard(phrase);
     if (q.faces) {
       html += '<div class="face-grid">';
       for (var i = 1; i <= 5; i++)
         html += '<button data-answer="' + i + '" class="face-card'
-          + (state.answers[q.id] == i ? " selected" : "") + '" aria-label="شدة الألم ' + i + ' من ٥ — '
-          + FACE_LABELS[i - 1] + '">' + window.painFaceSVG(i, 84)
-          + '<span class="face-num">' + i + ' / ٥</span>'
-          + '<span class="face-label">' + FACE_LABELS[i - 1] + '</span></button>';
+          + (state.answers[q.id] == i ? " selected" : "") + '" aria-label="' + T("شدة الألم " + i + " من ٥", "Pain " + i + " of 5") + '">'
+          + window.painFaceSVG(i, 82)
+          + '<span class="face-num">' + i + '/5</span>'
+          + '<span class="face-label">' + fLabels[i - 1] + '</span></button>';
       html += '</div>';
     } else {
       html += '<div class="grid">' + q.options.map(function (o) {
         return '<button data-answer="' + o[0] + '" class="option-card'
           + (state.answers[q.id] === o[0] ? " selected" : "") + '">'
-          + '<span class="opt-ar">' + o[1] + '</span><span class="opt-en" lang="en">' + o[2] + '</span></button>';
+          + '<span class="opt-ar">' + T(o[1], o[2]) + '</span></button>';
       }).join("") + '</div>';
     }
     html += '<div class="action-row">'
-      + (state.qIndex > 0 ? '<button type="button" data-qback>→ السؤال السابق</button>' : backBtn())
-      + '<button type="button" data-qskip>تخطي السؤال · Skip</button>'
+      + (state.qIndex > 0 ? '<button type="button" data-qback>' + T("← السؤال السابق", "← Previous") + '</button>' : backBtn())
+      + '<button type="button" data-qskip>' + T("تخطي السؤال", "Skip") + '</button>'
       + interpreterBtn() + '</div>';
   } else if (state.step === 5) {
     var s = window.SHStore.makeSummary(summaryFields());
     var acuity = computeAcuity(s);
     var sess = window.SHStore.getSession ? window.SHStore.getSession() : null;
-    var sbarText = buildSbarText(s, acuity, sess);
+    var sRtl = summaryLang ? summaryLang === "ar" : !isEn;
     function row(dt, dd) {
       return '<div class="summary-row"><dt>' + dt + '</dt><dd>' + dd + '</dd></div>';
     }
-    function col(rtl) {
-      var L = rtl
-        ? { t: "ملخص التمريض", c: "الشكوى", r: "المنطقة", m: "نوع الألم", sev: "الشدة", rf: "علامات خطر",
-            al: "حساسية", med: "أدوية", comm: "التواصل", dur: "المدة", preg: "الحمل", surg: "عملية سابقة", none: "لا شيء" }
-        : { t: "Nurse Summary", c: "Chief complaint", r: "Region", m: "Modifiers", sev: "Severity",
-            rf: "Red flags", al: "Allergies", med: "Medications", comm: "Communication",
-            dur: "Duration", preg: "Pregnancy", surg: "Previous surgery", none: "None" };
-      return '<div class="summary-col" ' + (rtl ? 'dir="rtl" lang="ar"' : 'dir="ltr" lang="en"') + '><h3>' + L.t + '</h3><dl>'
-        + row(L.c, esc(s.chief_complaint_code))
-        + row(L.r, esc((rtl && REGION_AR[s.region_code]) || s.region_code || "—"))
-        + row(L.m, esc(s.modifiers.map(function (m) { return rtl ? (MOD_AR[m] || m) : m; }).join("، ") || "—"))
-        + row(L.sev, s.severity ? window.painFaceSVG(s.severity, 46) + " " + s.severity + "/5" : "—")
-        + row(L.rf, s.red_flags.length ? '<span style="color:var(--coral-dark)">' + esc(s.red_flags.join(", ")) + '</span>' : L.none)
-        + row(L.al, esc(rtl ? s.allergies.map(arCode).join("، ") : (s.allergies.join(", ") || "—")))
-        + row(L.med, esc(rtl ? s.medications.map(arCode).join("، ") : (s.medications.join(", ") || "—")))
-        + row(L.comm, esc(rtl ? arCode(s.comm_preference) : (s.comm_preference || "—")))
-        + row(L.dur, esc(rtl ? arCode(s.duration) : (s.duration || "—")))
-        + row(L.preg, esc(rtl ? arCode(s.pregnancy) : (s.pregnancy || "—")))
-        + row(L.surg, esc(rtl ? arCode(s.previous_surgery) : (s.previous_surgery || "—")))
-        + '</dl></div>';
-    }
-    html += head("ملخص التمريض <span class=\"muted\">· Nurse Summary</span>")
-      + '<div class="nurse-handoff-banner"><span>سلّم التابلت للممرض الآن</span><span lang="en" dir="ltr">Hand Tablet to Triage Nurse</span></div>'
-      + '<div class="acuity-banner ' + acuity.cls + '"><span>' + acuity.ar + '</span><span lang="en" dir="ltr">' + acuity.en + '</span></div>'
-      + '<div class="summary-grid">' + col(true) + col(false) + '</div>'
+    var L = sRtl
+      ? { t: "ملخص التمريض", c: "الشكوى", r: "المنطقة", m: "نوع الألم", sev: "الشدة", rf: "علامات خطر",
+          al: "حساسية", med: "أدوية", comm: "التواصل", dur: "المدة", preg: "الحمل", surg: "عملية سابقة", none: "لا شيء" }
+      : { t: "Nurse Summary", c: "Chief complaint", r: "Region", m: "Pain type", sev: "Severity",
+          rf: "Red flags", al: "Allergies", med: "Medications", comm: "Communication",
+          dur: "Duration", preg: "Pregnancy", surg: "Previous surgery", none: "None" };
+    var colHtml = '<div class="summary-col" ' + (sRtl ? 'dir="rtl" lang="ar"' : 'dir="ltr" lang="en"') + '>'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;border-bottom:2px solid var(--teal-soft);padding-bottom:.5rem;margin-bottom:.3rem">'
+      + '<h3 style="border:none;margin:0;padding:0">' + L.t + '</h3>'
+      + '<button type="button" class="chip no-print" id="flip-summary-lang">' + (sRtl ? "View in English" : "عرض بالعربية") + '</button></div><dl>'
+      + row(L.c, esc(s.chief_complaint_code))
+      + row(L.r, esc((sRtl ? REGION_AR[s.region_code] : REGION_EN[s.region_code]) || s.region_code || "—"))
+      + row(L.m, esc(s.modifiers.map(function (m) { return sRtl ? (MOD_AR[m] || m) : (MOD_EN[m] || m); }).join(", ") || "—"))
+      + row(L.sev, s.severity ? window.painFaceSVG(s.severity, 42) + " " + s.severity + "/5" : "—")
+      + row(L.rf, s.red_flags.length ? '<span style="color:var(--coral-dark)">' + esc(s.red_flags.join(", ")) + '</span>' : L.none)
+      + row(L.al, esc(s.allergies.map(function (x) { return arCode(x, sRtl); }).join(", ") || "—"))
+      + row(L.med, esc(s.medications.map(function (x) { return arCode(x, sRtl); }).join(", ") || "—"))
+      + row(L.comm, esc(arCode(s.comm_preference, sRtl)))
+      + row(L.dur, esc(arCode(s.duration, sRtl)))
+      + row(L.preg, esc(arCode(s.pregnancy, sRtl)))
+      + row(L.surg, esc(arCode(s.previous_surgery, sRtl)))
+      + '</dl></div>';
+
+    html += head(T("ملخص التمريض", "Nurse Summary"))
+      + '<div class="nurse-handoff-banner"><span>' + T("سلّم التابلت للممرض الآن", "Hand Tablet to Triage Nurse") + '</span></div>'
+      + '<div class="acuity-banner ' + acuity.cls + '"><span>' + (sRtl ? acuity.ar : acuity.en) + '</span></div>'
+      + colHtml
       + '<div class="gahar-stamp"><div class="gahar-meta">'
       + '<span>GAHAR Audit: Consent YES</span>'
-      + '<span>Zero PII Verified</span>'
+      + '<span>Zero PII</span>'
       + '<span>Session: ' + esc(s.session_id || "local") + '</span>'
       + '<span>Pack: ' + esc((sess && sess.pack_version) || "0.1.0-prototype") + '</span>'
       + '<span>' + esc((s.generated_at || "").slice(0, 19).replace("T", " ")) + 'Z</span>'
-      + '</div><button type="button" class="primary no-print" id="copy-sbar-btn">نسخ ملخص التمريض للـ EMR · Copy SBAR</button></div>'
-      + '<div class="action-row no-print">' + backBtn() + '<button onclick="window.print()">طباعة / تصوير الملخص</button>'
-      + '<button class="primary big" data-next>بطاقات الخروج ←</button>'
-      + '<button class="danger" data-wipe>مسح الجلسة الآن</button>' + interpreterBtn() + '</div>';
+      + '</div><button type="button" class="primary no-print" id="copy-sbar-btn">' + T("نسخ SBAR للـ EMR", "Copy SBAR for EMR") + '</button></div>'
+      + '<div class="action-row no-print">' + backBtn() + '<button onclick="window.print()">' + T("طباعة الملخص", "Print Summary") + '</button>'
+      + '<button class="primary big" data-next>' + T("بطاقات الخروج", "Discharge Cards") + '</button>'
+      + '<button class="danger" data-wipe>' + T("مسح الجلسة", "Wipe Session") + '</button>' + interpreterBtn() + '</div>';
   } else {
-    html += head("الخروج <span class=\"muted\">· Discharge</span>")
+    html += head(T("الخروج", "Discharge"))
       + window.SHPack.clipCard(p("dis_meds")) + window.SHPack.clipCard(p("dis_return"))
-      + '<div class="action-row no-print">' + backBtn() + '<button onclick="window.print()">طباعة / تصوير البطاقات</button>'
-      + '<button class="danger" data-wipe>مسح الجلسة الآن</button>' + interpreterBtn() + '</div>';
+      + '<div class="action-row no-print">' + backBtn() + '<button onclick="window.print()">' + T("طباعة البطاقات", "Print Cards") + '</button>'
+      + '<button class="danger" data-wipe>' + T("مسح الجلسة", "Wipe Session") + '</button>' + interpreterBtn() + '</div>';
   }
   html += '</div>'; root.innerHTML = html;
   if (state.step === 3) {
@@ -241,6 +263,14 @@ function render(root) {
       render(root);
     });
   });
+  var flipBtn = root.querySelector("#flip-summary-lang");
+  if (flipBtn) {
+    flipBtn.addEventListener("click", function () {
+      var curRtl = summaryLang ? summaryLang === "ar" : !(window.SHLang && window.SHLang.isEn());
+      summaryLang = curRtl ? "en" : "ar";
+      render(root);
+    });
+  }
   var sbarBtn = root.querySelector("#copy-sbar-btn");
   if (sbarBtn) {
     sbarBtn.addEventListener("click", function () {
@@ -248,19 +278,19 @@ function render(root) {
       var txt = buildSbarText(sCur, computeAcuity(sCur), window.SHStore.getSession ? window.SHStore.getSession() : null);
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(function () {
-          if (window.SHUI) window.SHUI.showToast("تم نسخ ملخص SBAR بنجاح للـ EMR · Copied SBAR", "ok");
+          if (window.SHUI) window.SHUI.showToast(T("تم نسخ ملخص SBAR", "SBAR copied for EMR"), "ok");
         }).catch(function () {
-          if (window.SHUI) window.SHUI.showToast("تعذّر النسخ التلقائي — استخدم زر الطباعة", "warn");
+          if (window.SHUI) window.SHUI.showToast(T("تعذّر النسخ — استخدم الطباعة", "Copy unavailable — use Print"), "warn");
         });
       } else if (window.SHUI) {
-        window.SHUI.showToast("النسخ غير مدعوم هنا — استخدم زر الطباعة", "warn");
+        window.SHUI.showToast(T("استخدم زر الطباعة", "Use Print"), "warn");
       }
     });
   }
   root.querySelectorAll("[data-wipe]").forEach(function (b) {
     b.addEventListener("click", function () {
-      window.SHStore.wipeSession(); state = fresh(); window.SHStore.startSession(); render(root);
-      if (window.SHUI) window.SHUI.showToast("تم مسح الجلسة بالكامل — صفر بيانات شخصية", "ok");
+      window.SHStore.wipeSession(); state = fresh(); summaryLang = null; window.SHStore.startSession(); render(root);
+      if (window.SHUI) window.SHUI.showToast(T("تم مسح الجلسة — صفر بيانات", "Session wiped — zero PII"), "ok");
     });
   });
   root.querySelectorAll("[data-interpreter]").forEach(function (b) {
@@ -279,7 +309,7 @@ function render(root) {
   }
 }
 function init(root) {
-  state = fresh();
+  state = fresh(); summaryLang = null;
   window.SHStore.startSession(window.SHPack.getPack() ? window.SHPack.getPack().version : null,
     function () { state = fresh(); render(root); });
   render(root);

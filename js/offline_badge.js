@@ -9,32 +9,33 @@ function setBadge(text, ready) {
   });
 }
 function isFile() { return location.protocol === "file:"; }
+function T(ar, en) { return window.SHLang ? window.SHLang.t(ar, en) : ar; }
 function verify() {
   if (isFile()) {
-    setBadge("وضع ملف محلي — يعمل كاملًا بدون إنترنت", true);
+    setBadge(T("ملف محلي — أوفلاين", "Local file — Offline"), true);
     return Promise.resolve(true);
   }
   if (!("serviceWorker" in navigator) || !("caches" in window)) {
-    setBadge("المتصفح لا يدعم التخزين دون إنترنت — الورقة المطبوعة احتياطي", false);
+    setBadge(T("بدون دعم كاش — الورقة بديل", "No cache — Use Print"), false);
     return Promise.resolve(false);
   }
   return caches.keys().then(function (keys) {
     var name = keys.filter(function (k) { return k.indexOf("signhealth-") === 0; })[0];
-    if (!name) { setBadge("جارٍ الحفظ للعمل دون إنترنت…", false); return false; }
+    if (!name) { setBadge(T("جارٍ الحفظ…", "Caching…"), false); return false; }
     return caches.open(name).then(function (c) { return c.keys(); }).then(function (reqs) {
       var ok = reqs.length >= 16 && !!navigator.serviceWorker.controller;
-      setBadge(ok ? "جاهز دون إنترنت · OFFLINE READY (" + reqs.length + " ملفًا محفوظًا)"
-                  : "جارٍ الحفظ للعمل دون إنترنت…", ok);
+      setBadge(ok ? T("جاهز أوفلاين (" + reqs.length + ")", "Offline Ready (" + reqs.length + ")")
+                  : T("جارٍ الحفظ…", "Caching…"), ok);
       return ok;
     });
   }).catch(function () {
-    setBadge("تعذّر التحقق من الحفظ — الورقة المطبوعة احتياطي", false);
+    setBadge(T("تعذّر الحفظ — الورقة بديل", "Cache error — Use Print"), false);
     return false;
   });
 }
 function init() {
   if (isFile()) { verify(); return; }
-  setBadge("جارٍ الحفظ للعمل دون إنترنت…", false);
+  setBadge(T("جارٍ الحفظ…", "Caching…"), false);
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").then(function () {
       return navigator.serviceWorker.ready;

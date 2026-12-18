@@ -1,6 +1,6 @@
 // SignHealth service worker: precache app shell + pack, cache-first. Real offline.
 "use strict";
-var CACHE = "signhealth-v0.7.0-clinical";
+var CACHE = "signhealth-v0.8.0-clinical";
 var PRECACHE = [
   "./",
   "index.html",

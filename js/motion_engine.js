@@ -238,6 +238,24 @@
     };
   }
 
+  function T(ar, en) { return window.SHLang ? window.SHLang.t(ar, en) : ar; }
+  function clinicalCueSVG(id) {
+    if (id === "q_redflag" || id === "dis_return") {
+      return '<circle cx="165" cy="186" r="22" fill="none" stroke="#e4572e" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.85" />'
+        + '<circle cx="165" cy="186" r="34" fill="none" stroke="#ffd166" stroke-width="1.8" opacity="0.55" />';
+    }
+    if (id === "q_severity" || id === "deal_pain_board") {
+      return '<path d="M136 168 L120 156 M194 168 L210 156 M165 154 V136" stroke="#ffd166" stroke-width="2.4" stroke-linecap="round" opacity="0.8" />';
+    }
+    if (id === "deal_no_consent" || id === "q_allergies" || id === "deal_penicillin") {
+      return '<path d="M250 56 L268 74 M268 56 L250 74" stroke="#e4572e" stroke-width="3.2" stroke-linecap="round" />';
+    }
+    if (id === "consent_aid") {
+      return '<path d="M248 64 L256 72 L270 56" fill="none" stroke="#4ade80" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />';
+    }
+    return "";
+  }
+
   function extractInnerPictogram(id) {
     if (!window.pictogramSVG) return "";
     var raw = window.pictogramSVG(id, 64);
@@ -253,6 +271,8 @@
       prev.remove();
     }
 
+    var isEn = window.SHLang && window.SHLang.isEn();
+    var text = isEn ? phrase.en : phrase.ar;
     var choreo = CHOREO[phrase.id] || DEFAULT_CHOREO;
     var tokens = String(phrase.esl_gloss_note || "").trim().split(/\s+/).filter(Boolean);
     var totalBeats = tokens.length || 1;
@@ -270,12 +290,12 @@
     wrap.className = "sh-theater-backdrop";
     wrap.setAttribute("role", "dialog");
     wrap.setAttribute("aria-modal", "true");
-    wrap.setAttribute("aria-label", "مشغّل العرض الحركي بلغة الإشارة");
+    wrap.setAttribute("aria-label", T("مشغّل العرض الحركي", "Motion Cue Player"));
 
     wrap.innerHTML =
       '<div class="sh-theater">'
       + '<div class="sh-theater-top">'
-      + '<span class="badge">عرض حركي إرشادي بالكود · Code Motion Graphic · PENDING_DEAF_VALIDATION</span>'
+      + '<span class="badge">' + T("عرض حركي إرشادي · بانتظار تحقق الصمّ", "Code Motion Cue · PENDING_DEAF_VALIDATION") + '</span>'
       + '<span class="sh-theater-frame" id="sh-th-frame">Frame 001 / ' + String(totalFrames).padStart(3, "0") + '</span>'
       + '</div>'
       + '<div class="sh-theater-stage">'
@@ -285,61 +305,58 @@
       + '<path d="M 0 1 L 10 5 L 0 9 z" fill="#ffd166" />'
       + '</marker>'
       + '</defs>'
-      // Subtle clinical grid lines
       + '<rect x="0" y="0" width="480" height="245" rx="10" fill="#073b4c" />'
       + '<path d="M295 20 V225 M24 125 H285" stroke="rgba(159,216,220,0.14)" stroke-width="1" stroke-dasharray="4 4" />'
-      // Articulated signer silhouette (torso + shoulders + neck)
+      + clinicalCueSVG(phrase.id)
       + '<path d="M118 228 C122 178 136 164 165 164 C194 164 208 178 212 228 Z" fill="#0e7c86" stroke="#9fd8dc" stroke-width="2.5" />'
       + '<rect x="157" y="144" width="16" height="22" rx="6" fill="#ffe3c2" />'
-      // Head group
       + '<g id="sh-th-head" transform="translate(165, 118)">'
       + '<circle cx="0" cy="0" r="26" fill="#ffe3c2" stroke="#0a4d5c" stroke-width="2.5" />'
       + '<circle cx="-9" cy="-4" r="2.6" fill="#073b4c" />'
       + '<circle cx="9" cy="-4" r="2.6" fill="#073b4c" />'
       + '<path d="M-7 9 Q0 14 7 9" fill="none" stroke="#073b4c" stroke-width="2.4" stroke-linecap="round" />'
       + '</g>'
-      // Forearms connected dynamically from shoulders to hands
       + '<path id="sh-th-larm" d="M126 178 Q112 180 120 165" fill="none" stroke="#ffe3c2" stroke-width="11" stroke-linecap="round" />'
       + '<path id="sh-th-rarm" d="M204 178 Q218 180 210 165" fill="none" stroke="#ffe3c2" stroke-width="11" stroke-linecap="round" />'
-      // Trajectory motion arrow
       + '<path id="sh-th-arrow" d="' + choreo.arrow + '" fill="none" stroke="#ffd166" stroke-width="3.5" stroke-dasharray="10 7" stroke-linecap="round" marker-end="url(#sh-arrow-tip)" />'
-      // Left & Right articulated signing hands
       + '<g id="sh-th-lh" transform="translate(120,165)">'
-      + '<ellipse cx="0" cy="0" rx="13" ry="15" fill="#ffe3c2" stroke="#073b4c" stroke-width="2.4" />'
-      + '<path d="M-7 -11 V-22 M-2 -13 V-25 M3 -13 V-24 M8 -10 V-20" stroke="#073b4c" stroke-width="2.6" stroke-linecap="round" />'
-      + '<circle cx="0" cy="2" r="4" fill="#e4572e" opacity="0.85" />'
+      + '<path d="M-11 4 L-19 -4" stroke="#073b4c" stroke-width="6.5" stroke-linecap="round" />'
+      + '<path d="M-11 4 L-19 -4" stroke="#ffe3c2" stroke-width="4" stroke-linecap="round" />'
+      + '<ellipse cx="0" cy="0" rx="12" ry="14" fill="#ffe3c2" stroke="#073b4c" stroke-width="2.4" />'
+      + '<path d="M-7 -10 V-22 M-2 -12 V-25 M3 -12 V-24 M8 -9 V-20" stroke="#073b4c" stroke-width="2.6" stroke-linecap="round" />'
+      + '<path d="M-5 3 Q0 6 5 3" fill="none" stroke="#c89b72" stroke-width="1.8" stroke-linecap="round" />'
       + '</g>'
       + '<g id="sh-th-rh" transform="translate(210,165)">'
-      + '<ellipse cx="0" cy="0" rx="13" ry="15" fill="#ffe3c2" stroke="#073b4c" stroke-width="2.4" />'
-      + '<path d="M-8 -10 V-20 M-3 -13 V-24 M2 -13 V-25 M7 -11 V-22" stroke="#073b4c" stroke-width="2.6" stroke-linecap="round" />'
-      + '<circle cx="0" cy="2" r="4" fill="#e4572e" opacity="0.85" />'
+      + '<path d="M11 4 L19 -4" stroke="#073b4c" stroke-width="6.5" stroke-linecap="round" />'
+      + '<path d="M11 4 L19 -4" stroke="#ffe3c2" stroke-width="4" stroke-linecap="round" />'
+      + '<ellipse cx="0" cy="0" rx="12" ry="14" fill="#ffe3c2" stroke="#073b4c" stroke-width="2.4" />'
+      + '<path d="M-8 -9 V-20 M-3 -12 V-24 M2 -12 V-25 M7 -10 V-22" stroke="#073b4c" stroke-width="2.6" stroke-linecap="round" />'
+      + '<path d="M-5 3 Q0 6 5 3" fill="none" stroke="#c89b72" stroke-width="1.8" stroke-linecap="round" />'
       + '</g>'
-      // Right-side animated clinical pictogram prop
       + '<circle cx="388" cy="122" r="64" fill="rgba(14,124,134,0.28)" stroke="rgba(159,216,220,0.45)" stroke-width="1.5" />'
       + '<circle id="sh-th-pulse" cx="388" cy="122" r="56" fill="none" stroke="#ffd166" stroke-width="2" opacity="0.4" />'
       + '<g id="sh-th-prop" transform="translate(388,122) scale(1)">'
       + '<svg x="-48" y="-48" width="96" height="96" viewBox="' + propViewBox + '">' + propInner + '</svg>'
       + '</g>'
-      + '<text x="388" y="212" text-anchor="middle" fill="#9fd8dc" font-size="11" font-weight="700" font-family="ui-monospace, Menlo, monospace">SIGN CUE · ' + esc(phrase.id.toUpperCase()) + '</text>'
+      + '<text x="388" y="212" text-anchor="middle" fill="#9fd8dc" font-size="11" font-weight="700" font-family="ui-monospace, Menlo, monospace">' + esc(phrase.id.toUpperCase()) + '</text>'
       + '</svg>'
       + '<div class="sh-theater-gloss" lang="en" dir="ltr">' + beatsHtml + '</div>'
       + '</div>'
       + '<div class="sh-theater-sub">'
-      + '<div class="sh-theater-sub-label">ترجمة للتمريض والمريض · Nurse &amp; Patient Translation</div>'
-      + '<p class="ar" dir="rtl" lang="ar" style="margin:.15rem 0">' + esc(phrase.ar) + '</p>'
-      + '<p class="muted" lang="en" dir="ltr" style="margin:0;font-size:1.05rem">' + esc(phrase.en) + '</p>'
+      + '<div class="sh-theater-sub-label">' + T("ترجمة للتمريض والمريض", "Nurse & Patient Translation") + '</div>'
+      + '<p class="' + (isEn ? "" : "ar") + '" dir="' + (isEn ? "ltr" : "rtl") + '" lang="' + (isEn ? "en" : "ar") + '" style="margin:.15rem 0;font-size:1.3rem;font-weight:800">' + esc(text) + '</p>'
       + '</div>'
       + '<div class="sh-theater-timeline" dir="ltr">'
-      + '<div class="progress" id="sh-th-track" role="slider" aria-label="تقدم العرض" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i id="sh-th-bar"></i></div>'
+      + '<div class="progress" id="sh-th-track" role="slider" aria-label="' + T("شريط التقدم", "Timeline") + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i id="sh-th-bar"></i></div>'
       + '<span class="clip-time" id="sh-th-time" dir="ltr">0.0s / ' + baseDur.toFixed(1) + 's</span>'
       + '</div>'
       + '<div class="sh-theater-controls">'
-      + '<button type="button" class="primary" id="sh-th-replay">▶ إعادة العرض · Replay</button>'
-      + '<button type="button" id="sh-th-pause">❚❚ إيقاف مؤقت · Pause</button>'
-      + '<button type="button" class="chip" id="sh-th-slow" aria-pressed="false">بطيء 0.75x · Slow</button>'
-      + '<button type="button" id="sh-th-close">إغلاق · Close</button>'
+      + '<button type="button" class="primary" id="sh-th-replay">' + T("▶ إعادة", "▶ Replay") + '</button>'
+      + '<button type="button" id="sh-th-pause">' + T("❚❚ إيقاف", "❚❚ Pause") + '</button>'
+      + '<button type="button" class="chip" id="sh-th-slow" aria-pressed="false">0.75x</button>'
+      + '<button type="button" id="sh-th-close">' + T("إغلاق", "Close") + '</button>'
       + '</div>'
-      + '<p class="muted small" style="margin:.35rem 0 0">المُوقِّع: ' + esc(phrase.signer_id) + ' · ' + esc(phrase.region) + ' · يلزم مُوقِّعان أصمّان + ترجمة عكسية</p>'
+      + '<p class="muted small" style="margin:.35rem 0 0">' + esc(phrase.signer_id) + ' · ' + esc(phrase.region) + ' · ' + T("بانتظار مُوقِّعَين أصمَّين + ترجمة عكسية", "Requires 2 deaf signers + back-translation") + '</p>'
       + '</div>';
 
     document.body.appendChild(wrap);
@@ -402,7 +419,7 @@
         applyFrame(progress);
         if (progress >= 1) {
           playing = false;
-          pauseBtn.textContent = "▶ تشغيل · Play";
+          pauseBtn.textContent = T("▶ تشغيل", "▶ Play");
         }
       }
       if (document.body.contains(wrap)) rafId = requestAnimationFrame(tick);
@@ -427,7 +444,7 @@
       progress = 0;
       playing = true;
       lastTs = performance.now();
-      pauseBtn.textContent = "❚❚ إيقاف مؤقت · Pause";
+      pauseBtn.textContent = T("❚❚ إيقاف", "❚❚ Pause");
       applyFrame(0);
     });
 
@@ -439,7 +456,7 @@
         playing = !playing;
       }
       lastTs = performance.now();
-      pauseBtn.textContent = playing ? "❚❚ إيقاف مؤقت · Pause" : "▶ استئناف · Resume";
+      pauseBtn.textContent = playing ? T("❚❚ إيقاف", "❚❚ Pause") : T("▶ استئناف", "▶ Resume");
     });
 
     slowBtn.addEventListener("click", function () {
